@@ -1,0 +1,15 @@
+About (one line, max 350 characters):
+Turn plain-language requests into expert-quality work: a global CLAUDE.md constitution and a 26-agent team (lead, writers, reviewers) for Claude Code, with expert briefs, approval gates, real-life checks and licence-safe research. Docs in English and Turkish.
+
+Topics (8):
+claude-code
+claude-md
+ai-agents
+subagents
+multi-agent
+prompt-engineering
+developer-tools
+code-review
+
+Note for publishing: turn OFF Issues, Wiki, Projects and Discussions in the repository settings (the project is
+published as-is; CONTRIBUTING.md says so). Licence: CC BY-ND 4.0.
