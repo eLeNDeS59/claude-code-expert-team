@@ -28,7 +28,7 @@
    paylaşır. İki yazar aynı dosyayı aynı anda değiştirmez.
 6. **Gerçek hayat kontrolleri.** Önce gerçek hayat kuralları, ölçülebilen kuralların otomatik kontrole dönüşmesi,
    gerçek sonucun (ekran görüntüsü, çizim, sayılar) eleştirmen gözüyle gözden geçirilmesi, onu kullanacak kişi gibi
-   baştan sona yaşanması (merdivenden çık, pencereyi aç, ekranı tek elle kullan) ve tek bir uzmanın ötesine geçilmesi:
+   baştan sona yaşanması (işi baştan sona yap, bir hata yapıp düzelt, ekranı tek elle kullan) ve tek bir uzmanın ötesine geçilmesi:
    aynı anda birkaç uzman gözü, örnek yerine her durum, her sayının iki yoldan hesabı, bilerek bozmaya çalışma. Her
    gerçek dünya kuralının bölümün kural defterinde (`docs/rules/<bölüm>.md`) resmî kaynağı ve testi vardır.
 7. **Testlerden önce resim.** Görünen bir değişiklik bir kez çizilip sana gösterilir; uzun cihaz testleri ve tüm test

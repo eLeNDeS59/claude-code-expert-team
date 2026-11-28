@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 - 2026-11-28
+
+- Examples in `CLAUDE.md`, the agents and the docs are now general (totals, reminders, forms, sign-up, a mistake
+  undone) instead of examples taken from one project.
+
 ## 1.1.0 - 2026-11-28
 
 - `CLAUDE.md`: "Find the flaws before the owner does" gains step 4 (live it like the person who will use it: a

@@ -153,8 +153,8 @@ profile; nothing else needs editing.
   these checks before the owner sees it:
   1. **Real-life rules first.** Before writing, list how a real person uses the thing and the physical, legal and
      everyday facts it must obey, with the eye of an expert in that field (architect, doctor, accountant, driver,
-     designer). Examples: a window is opened by someone standing on a floor in front of it, so never over a stair
-     void; at night light comes from lamps and only shows through windows; a screen never repeats a button it has.
+     designer). Examples: a total equals the sum of its parts; a reminder never fires for a date already past; a
+     legal limit is applied the way the law words it; a screen never repeats a button it has.
   2. **Measurable rules become automatic checks** (tests or the product's own checker) that run over every
      template, sample and generated output, so a later change cannot break them silently. When something is moved or
      added, everything that depends on it is checked again.
@@ -162,8 +162,7 @@ profile; nothing else needs editing.
      real user, an expert or a competitor would find odd, wrong, missing or inconsistent; fix it, then tell the owner in
      one line what was found and fixed, plus up to three improvement ideas.
   4. **Live it like the person who will use it (cognitive walkthrough):** before calling anything done, go through it
-     step by step as that person doing a real task: live in the house (climb the stairs, stand at the top, open each
-     window, switch the lamps on at night), drive the route, fill the form, use the screen from start to finish with
+     step by step as that person doing a real task: sign up, fill the form, pay, make a mistake and undo it, come back a week later, use the screen from start to finish with
      one hand on a small phone. Every moment a real person would stop, struggle, be in danger or be surprised is a flaw
      to fix before the owner sees it. "Would this exist in real life?" comes before "does the code run?".
   5. **Go beyond what one expert can do:** use what a single person cannot afford: look through several experts' eyes
@@ -172,8 +171,7 @@ profile; nothing else needs editing.
      a second way; try to break the work on purpose (red team); and think one step further (what this change touches
      elsewhere, what changes next year, what the user will want next). Report honestly what was checked and what could
      not be.
-  - Never use a visual trick that contradicts the real cause (a glowing window instead of a lit lamp, fake shadows,
-    sample data shown as real), never add a generic platform pattern (a side menu, extra buttons) the product's
+  - Never use a visual trick that contradicts the real cause (a fake effect instead of the real thing, sample data shown as real), never add a generic platform pattern (extra menus or buttons) the product's
     existing screens do not have, never drop an element its siblings show.
   - Reviewer agents check against these real-life rules and the screenshot, not only the code.
   - **Every rule has a source and a test, in every project and every task:** whatever the task, each real-world rule a

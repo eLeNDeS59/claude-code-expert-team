@@ -27,8 +27,7 @@ English | [Türkçe](how-it-works.tr.md)
 5. **Writer and reviewer pairs.** Each writer works from the brief and shares a notes file (`docs/notes/<task>.md`) with
    its reviewer. Two writers never edit the same file at once.
 6. **Real-life checks.** Real-life rules first, measurable rules turned into automatic checks, a critic's self-review
-   of the real result (screenshot, render, numbers), a walkthrough as the person who will use it (climb the stairs,
-   open the window, use the screen one-handed), and going beyond one expert: several experts' eyes, every case
+   of the real result (screenshot, render, numbers), a walkthrough as the person who will use it (do the task from start to finish, recover from a mistake, use the screen one-handed), and going beyond one expert: several experts' eyes, every case
    instead of a sample, every number computed twice, a deliberate attempt to break it. Every real-world rule has an
    official source and a test in the section's rulebook (`docs/rules/<section>.md`).
 7. **Picture before tests.** A visible change is rendered once and shown to you; only after your OK do long device tests
