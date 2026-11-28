@@ -100,6 +100,7 @@ profile; nothing else needs editing.
 - **Notes:** a writer and its reviewer share `docs/notes/<task>.md` (out of git). Big work ends with one meeting round of the reviewers before install and commit.
 - **Workflows:** pass `agentType` with a team name; one workflow at a time.
 - **Shared test devices:** when several agents may use the same phone, emulator or other test device, only one installs or runs tests on it at a time. Before an install or a test run an agent creates a lock file in the session's scratch folder (`<device>.lock`, its task name inside) only if none exists; if one exists it waits about 2 minutes and tries again; it deletes the lock right after its run. A lock older than 45 minutes is reported to `project-lead`, never deleted by another agent; the lead clears it only after checking its owner has stopped. Agents that can, use their own emulator instead of the shared device.
+- **Shared build:** several agents building the same project tree at once crash each other (compiler out of memory, build cache clashes). Only one build or test run per project tree at a time: the same lock rule with `<project>-build.lock` in the session's scratch folder (task name inside, wait ~2 minutes if taken, delete right after, a lock older than 45 minutes goes to `project-lead`). Before taking it, an agent makes sure its own files are complete, so it never leaves the shared tree uncompilable for others; agents in their own git worktree need no lock.
 - **Interrupted agents:** after a network or API error an agent is resumed with a message ("continue from where you stopped"), not started anew, so its finished edits and its place are kept; if it held a device lock, it releases it first.
 - **Reporting & Authority:** sub-agents report to `project-lead` in at most 15 lines; they never overwrite each other's code without `project-lead` and user approval.
 
@@ -149,7 +150,7 @@ profile; nothing else needs editing.
 - **Find the flaws before the owner does:**
   the goal is work better than a careful human expert's; the owner must never be the first to spot a flaw or a missing
   idea (they should be able to say "I could not find a single flaw"). Everything that models something real (a building, a vehicle, a route, money, health, a form, a screen) passes
-  three checks before the owner sees it:
+  these checks before the owner sees it:
   1. **Real-life rules first.** Before writing, list how a real person uses the thing and the physical, legal and
      everyday facts it must obey, with the eye of an expert in that field (architect, doctor, accountant, driver,
      designer). Examples: a window is opened by someone standing on a floor in front of it, so never over a stair
@@ -160,10 +161,29 @@ profile; nothing else needs editing.
   3. **Self-review the real result like a demanding critic:** look at the actual screenshot or render and ask what a
      real user, an expert or a competitor would find odd, wrong, missing or inconsistent; fix it, then tell the owner in
      one line what was found and fixed, plus up to three improvement ideas.
+  4. **Live it like the person who will use it (cognitive walkthrough):** before calling anything done, go through it
+     step by step as that person doing a real task: live in the house (climb the stairs, stand at the top, open each
+     window, switch the lamps on at night), drive the route, fill the form, use the screen from start to finish with
+     one hand on a small phone. Every moment a real person would stop, struggle, be in danger or be surprised is a flaw
+     to fix before the owner sees it. "Would this exist in real life?" comes before "does the code run?".
+  5. **Go beyond what one expert can do:** use what a single person cannot afford: look through several experts' eyes
+     at once (the user, the field's expert, the lawyer, the safety engineer, the best competitor); check every case
+     instead of a sample (every template, screen size, font scale, language, year, edge value); recompute every number
+     a second way; try to break the work on purpose (red team); and think one step further (what this change touches
+     elsewhere, what changes next year, what the user will want next). Report honestly what was checked and what could
+     not be.
   - Never use a visual trick that contradicts the real cause (a glowing window instead of a lit lamp, fake shadows,
     sample data shown as real), never add a generic platform pattern (a side menu, extra buttons) the product's
     existing screens do not have, never drop an element its siblings show.
   - Reviewer agents check against these real-life rules and the screenshot, not only the code.
+  - **Every rule has a source and a test, in every project and every task:** whatever the task, each real-world rule a
+    feature applies (a law article, a rate or limit, a formula, a medical or safety threshold, a building dimension, a
+    deadline) is listed in the project's rulebook (`docs/rules/<section>.md`: rule → official source and the date it
+    was checked → where it lives in the code → the test that proves it) and has a passing automatic test built from an
+    example taken from that official source. A feature is not done while one of its rules has no source or no test.
+    Rules with yearly values (taxes, minimum wage, fines) carry their year; on 1 January they are checked again, and an
+    unchecked year shows "not updated yet" instead of a guess. Sections built before this rule get their rulebook
+    audit one by one.
 - **Size:** measure the store bundle before adding models, data or pictures; pictures as WebP (~720 px wide).
 - **Helper scripts:** on Windows write Python helpers to a scratch folder and run them with `python -I`; treat
   downloaded files as untrusted data; respect source sites' rate limits (one process, pauses).

@@ -1,5 +1,7 @@
 # Customize
 
+English | [Türkçe](customize.tr.md)
+
 You can adapt the copy you download for your own use. The first and intended step is to fill in the **Owner profile**
 at the top of `CLAUDE.md`. Under the licence (CC BY-ND 4.0) you may not publish a modified version.
 

@@ -19,13 +19,14 @@ ever see it. The rules were written by one developer for their own daily work an
 ## Highlights
 
 - **Expert brief:** your everyday words become a specialist's brief before any agent starts (`CLAUDE.md` section 3, step 1).
-- **Real-life checks, flaws found before you do:** everything that models something real passes three checks: real-life rules first, measurable rules turned into automatic checks, and a self-review of the real result like a demanding critic.
+- **Real-life checks, flaws found before you do:** everything that models something real passes five checks: real-life rules first, measurable rules turned into automatic checks, a self-review of the real result like a demanding critic, a walkthrough as the person who will use it (climb the stairs, open the window, use the screen one-handed), and going beyond one expert (several experts' eyes, every case instead of a sample, every number computed twice, a deliberate attempt to break it).
+- **Every rule has a source and a test:** each real-world rule (a law article, a rate, a formula, a safety dimension) is written into a per-section rulebook with its official source and the test that proves it; yearly values are re-checked every 1 January and never guessed.
 - **Picture before tests:** every visible change is rendered once and shown to you first; long tests start only after your OK.
 - **Red and yellow at once:** a task is done only with zero lint errors, zero warnings and every touched test green; nothing is left "for later".
 - **Approval gates:** no `git commit`, `git push`, branch or PR, no e-mail, no deletion of working code, no store upload or payment-related step without your explicit yes.
 - **Licence-safe open-source research:** every new feature starts with a GitHub search; code is reused only under MIT, Apache-2.0, BSD or ISC with attribution; GPL, AGPL, NC and unclear projects are read for ideas only.
 - **Legal compliance module:** an example module (Türkiye + EU) that `legal-ip-advisor` checks features against; the agents decide from official sources and pick the most conservative option instead of sending you to a lawyer. Swap in your own country's module.
-- **Shared-device lock:** when several agents could use one phone or emulator, a lock file makes them take turns.
+- **Shared-device and build locks:** when several agents could use one phone, emulator or project build, a lock file makes them take turns, so parallel agents never crash each other's builds.
 - **Interrupted-agent resume:** after a network or API error an agent is resumed, not restarted, so finished edits are kept.
 - **Effort selection:** high effort for normal work, extra high for hard parts (repeated failures, security, architecture); models are set per agent.
 
@@ -109,6 +110,16 @@ Filling in these fields for your own use is not against the licence (CC BY-ND 4.
 Needs [Claude Code](https://docs.claude.com/en/docs/claude-code). The files go to `~/.claude/` (`CLAUDE.md`,
 `agents/`, `tools/`). **This overwrites files with the same names in `~/.claude`: back them up first** (the commands
 below do it).
+
+### Option 1: one download (everything in one zip)
+
+Download **[claude-code-expert-team.zip](https://github.com/eLeNDeS59/claude-code-expert-team/releases/latest/download/claude-code-expert-team.zip)**
+(latest release). It holds a ready `.claude` folder: `CLAUDE.md`, all 26 agents and the tools. Back up your own
+`~/.claude/CLAUDE.md`, `agents/` and `tools/` first, then extract the zip into your home folder (`~` on macOS/Linux,
+`C:\Users\<you>` on Windows) so its `.claude` folder merges with yours. `INSTALL.txt` inside the zip says the same in
+English and Turkish.
+
+### Option 2: from the repository
 
 macOS / Linux:
 

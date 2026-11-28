@@ -19,13 +19,14 @@ bir geliştiricinin kendi günlük işi için yazıldı ve olduğu gibi paylaş�
 ## Öne çıkanlar
 
 - **Uzman brifi:** gündelik sözlerin, hiçbir ajan başlamadan önce uzman brifine çevrilir (`CLAUDE.md` bölüm 3, adım 1).
-- **Gerçek hayat kontrolleri, kusurları sen görmeden bul:** gerçek bir şeyi modelleyen her iş üç kontrolden geçer: önce gerçek hayat kuralları, ölçülebilen kuralların otomatik kontrole dönüşmesi ve gerçek sonucun titiz bir eleştirmen gibi kendi gözüyle gözden geçirilmesi.
+- **Gerçek hayat kontrolleri, kusurları sen görmeden bul:** gerçek bir şeyi modelleyen her iş beş kontrolden geçer: önce gerçek hayat kuralları, ölçülebilen kuralların otomatik kontrole dönüşmesi, gerçek sonucun titiz bir eleştirmen gözüyle gözden geçirilmesi, onu kullanacak kişi gibi baştan sona yaşanması (merdivenden çık, pencereyi aç, ekranı tek elle kullan) ve tek bir uzmanın ötesine geçilmesi (aynı anda birkaç uzman gözü, örnek yerine her durum, her sayının iki yoldan hesabı, bilerek bozmaya çalışma).
+- **Her kuralın kaynağı ve testi var:** her gerçek dünya kuralı (yasa maddesi, oran, formül, güvenlik ölçüsü) bölümün kural defterine resmî kaynağı ve onu kanıtlayan testle yazılır; yıllık değerler her 1 Ocak'ta yeniden kontrol edilir, asla tahmin edilmez.
 - **Önce resim, sonra test:** görünen her değişiklik önce bir kez çizilip sana gösterilir; uzun testler ancak senin onayından sonra başlar.
 - **Kırmızı ve sarıyı hemen düzelt:** iş ancak sıfır lint hatası, sıfır uyarı ve dokunulan her testin yeşil olmasıyla biter; "sonra bakarız" yok.
 - **Onay kapıları:** `git commit`, `git push`, dal ya da PR, e-posta, çalışan kodu silme, mağazaya yükleme senin açık onayın olmadan yapılmaz.
 - **Lisans güvenli açık kaynak araştırması:** her yeni özellik GitHub aramasıyla başlar; kod yalnız MIT, Apache-2.0, BSD ya da ISC altında ve atıfla alınır; GPL, AGPL, NC ve belirsiz projeler yalnız fikir için okunur.
 - **Hukuk uyum modülü:** `legal-ip-advisor`'ın özellikleri karşı denetlediği örnek bir modül (Türkiye + AB); ajanlar seni avukata göndermek yerine resmî kaynaklardan karar verir ve en temkinli seçeneği uygular. Kendi ülkenin modülünü koy.
-- **Ortak cihaz kilidi:** birden çok ajan aynı telefonu ya da emülatörü kullanabilecekse, bir kilit dosyası sıra beklemelerini sağlar.
+- **Ortak cihaz ve derleme kilidi:** birden çok ajan aynı telefonu, emülatörü ya da proje derlemesini kullanabilecekse, bir kilit dosyası sıra beklemelerini sağlar; paralel ajanlar birbirinin derlemesini çökertmez.
 - **Yarıda kalan ajanı sürdürme:** ağ ya da API hatasından sonra ajan baştan başlatılmaz, kaldığı yerden sürdürülür; biten düzenlemeler korunur.
 - **Efor seçimi:** normal işte yüksek, zor kısımlarda (tekrarlayan hata, güvenlik, mimari) ekstra yüksek efor; model her ajan için ayrı ayarlıdır.
 
@@ -48,7 +49,7 @@ flowchart TD
     L -->|evet| M[Commit]
 ```
 
-Ayrıntı: [docs/how-it-works.md](docs/how-it-works.md) (İngilizce).
+Ayrıntı: [docs/how-it-works.tr.md](docs/how-it-works.tr.md).
 
 ## 26 ajan
 
@@ -110,6 +111,16 @@ Bu alanları kendi kullanımın için doldurmak lisansa aykırı değildir (CC B
 `agents/`, `tools/`). **Bu işlem `~/.claude` içindeki aynı adlı dosyaların üzerine yazar: önce yedekle** (aşağıdaki
 komutlar bunu yapar).
 
+### 1. yol: tek indirme (her şey tek zip'te)
+
+**[claude-code-expert-team.zip](https://github.com/eLeNDeS59/claude-code-expert-team/releases/latest/download/claude-code-expert-team.zip)**
+dosyasını indir (son sürüm). İçinde hazır bir `.claude` klasörü var: `CLAUDE.md`, 26 ajanın hepsi ve araçlar. Önce
+kendi `~/.claude/CLAUDE.md`, `agents/` ve `tools/` dosyalarını yedekle, sonra zip'i ana klasörüne (macOS/Linux'ta `~`,
+Windows'ta `C:\Users\<adın>`) çıkar; içindeki `.claude` klasörü seninkiyle birleşir. Zip'teki `INSTALL.txt` aynı şeyi
+İngilizce ve Türkçe anlatır.
+
+### 2. yol: depodan
+
 macOS / Linux:
 
 ```bash
@@ -147,7 +158,7 @@ pwsh -NoProfile -File ~/.claude/tools/env-check.ps1 -Profile common
 ## Özelleştirme
 
 İndirdiğin kopyayı kendi kullanımın için uyarlayabilirsin; işe Owner profile yer tutucularıyla başla, bkz.
-[docs/customize.md](docs/customize.md) (İngilizce). Proje olduğu gibi yayımlanır: issue, tartışma ya da pull request
+[docs/customize.tr.md](docs/customize.tr.md). Proje olduğu gibi yayımlanır: issue, tartışma ya da pull request
 kabul edilmez, bkz. [CONTRIBUTING.md](CONTRIBUTING.md).
 
 > This project is published as-is. Issues, discussions and pull requests are not accepted; the maintainer updates it on
