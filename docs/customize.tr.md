@@ -26,6 +26,21 @@ uygulanan modülleri adlandırır; `legal-ip-advisor` onlardan çalışsın diye
 kaynaklarını oraya yaz. Kuralın geri kalanı (resmî kaynaktan karar ver, en temkinli seçenek, avukat listesi yok) aynen
 kalır.
 
+## Resim ve video aracı
+
+Bölüm 6'daki ("Media Generation") kural, işin bir resme ya da videoya ihtiyacı olduğunda Claude'un sormana gerek
+kalmadan sana hazır bir kopyala-yapıştır istem vermesini söyler (amaç, boyut, kardeşleriyle uyumlu stil, yazı yok, marka
+ya da gerçek ürün yok). Kendi aracını `{{IMAGE_TOOL}}` alanına yaz. Claude o aracı yalnız ona tarayıcı erişimi
+verdiysen ve senin kendi hesabınla açıksa kendisi kullanır (parola yazmaz). Yedek araç yalnız her zamanki aracının
+kotası dolduğunda kullanılır. Sonucu Claude boyutlandırır, yerleştirir ve lisansını kaydeder.
+
+## Güvenlik ayarları
+
+`settings.example.json`, isteğe bağlı bir `permissions` bloğudur (`ask` ve `deny` listeleri). Kendi
+`~/.claude/settings.json` dosyana birleştir; dosyanın üzerine yazma. İstemediğin satırı sil ya da engellenmek yerine
+sorulmasını istiyorsan `deny` listesinden `ask` listesine taşı. Bkz. [README](../README.tr.md) içindeki "Güvenlik
+ayarları" ve [Claude Code izinler belgesi](https://code.claude.com/docs/en/permissions).
+
 ## Projeye özel kurallar
 
 Her projenin proje ayrıntılarını (adlar, özellikler, cihazlar, komutlar) içeren kendi `CLAUDE.md` dosyası olabilir.

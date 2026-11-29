@@ -25,6 +25,21 @@ country's laws, official sources and platform policies are listed. The Owner pro
 the modules that apply to you; list your own country's laws and official sources there so `legal-ip-advisor` works
 from them. The rest of the rule (decide from official sources, most conservative option, no lawyer lists) stays.
 
+## Image and video tool
+
+Section 6 ("Media Generation") tells Claude to give you a ready copy-paste prompt (purpose, size, style matching its
+siblings, no text, no brands or real products) whenever work needs a picture or video, without being asked. Name your
+tool in `{{IMAGE_TOOL}}`. Claude operates that tool itself only if you have granted it browser access, signed in with
+your own account (it never types passwords). A fallback tool is used only when your usual tool is out of quota. Claude
+sizes the result, places it and records its licence.
+
+## Safety settings
+
+`settings.example.json` is an optional `permissions` block (`ask` and `deny` lists). Merge it into your own
+`~/.claude/settings.json`; do not overwrite your file. Delete any line you do not want, or move it from `deny` to `ask`
+if you would rather be asked than blocked. See "Safety settings" in the [README](../README.md) and the
+[Claude Code permissions documentation](https://code.claude.com/docs/en/permissions).
+
 ## Per-project rules
 
 Each project can have its own `CLAUDE.md` with project details (names, features, devices, commands). The global file

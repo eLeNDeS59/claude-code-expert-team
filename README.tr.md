@@ -19,16 +19,20 @@ bir geliştiricinin kendi günlük işi için yazıldı ve olduğu gibi paylaş�
 ## Öne çıkanlar
 
 - **Uzman brifi:** gündelik sözlerin, hiçbir ajan başlamadan önce uzman brifine çevrilir (`CLAUDE.md` bölüm 3, adım 1).
-- **Gerçek hayat kontrolleri, kusurları sen görmeden bul:** gerçek bir şeyi modelleyen her iş beş kontrolden geçer: önce gerçek hayat kuralları, ölçülebilen kuralların otomatik kontrole dönüşmesi, gerçek sonucun titiz bir eleştirmen gözüyle gözden geçirilmesi, onu kullanacak kişi gibi baştan sona yaşanması (işi baştan sona yap, bir hata yapıp düzelt, ekranı tek elle kullan) ve tek bir uzmanın ötesine geçilmesi (aynı anda birkaç uzman gözü, örnek yerine her durum, her sayının iki yoldan hesabı, bilerek bozmaya çalışma).
-- **Her kuralın kaynağı ve testi var:** her gerçek dünya kuralı (yasa maddesi, oran, formül, güvenlik ölçüsü) bölümün kural defterine resmî kaynağı ve onu kanıtlayan testle yazılır; yıllık değerler her 1 Ocak'ta yeniden kontrol edilir, asla tahmin edilmez.
+- **Çalışma disiplini (Working Discipline):** `CLAUDE.md` bölüm 4'teki, her ajanın uyduğu ortak blok (ajanlar `CLAUDE.md` dosyasını kendiliğinden yüklediği için ajan dosyaları kısa kalır): brifi geliştir, yolda bulduğunu düzelt, zaman sınırı ve dürüst durum, kapsamda kal, tutarlılık, sınırını bil, önce kaynak, projeye göre ölçülen derleme belleği.
+- **Beş katmanlı teslim öncesi doğrulama:** gerçek bir şeyi modelleyen her iş, sen görmeden önce beş kontrolden geçer: önce gerçek hayat kuralları, ölçülebilen kuralların otomatik kontrole dönüşmesi, gerçek sonucun titiz bir eleştirmen gözüyle gözden geçirilmesi, onu kullanacak kişi gibi baştan sona yaşanması (işi baştan sona yap, bir hata yapıp düzelt, ekranı tek elle kullan) ve tek bir uzmanın ötesine geçilmesi (aynı anda birkaç uzman gözü, örnek yerine her durum, her sayının iki yoldan hesabı, bilerek bozmaya çalışma).
+- **Kural defteri:** her gerçek dünya kuralı (yasa maddesi, oran, formül, güvenlik ölçüsü) bölümün kural defterine (`docs/rules/<bölüm>.md`) resmî kaynağı, koddaki yeri ve onu kanıtlayan testle yazılır; yıllık değerler her 1 Ocak'ta yeniden kontrol edilir, asla tahmin edilmez.
+- **Ders döngüsü (Lessons Loop):** bir ajanın hatası ortaya çıkınca lider onu onarır, tekrarını önleyen en dar kuralı ekler, mümkünse otomatik koruma (test, lint ya da izin kuralı, hook) ekler ve `~/.claude/lessons.md` dosyasına tek satır yazar (depodaki `lessons.md` boş şablondur).
+- **Yayından önce bağımsız inceleme:** depolar, sürümler, mağaza sayfaları, siteler ve e-posta taslakları, onları yazmamış bir ajanın gözünden geçer; ajana "burada kişisel, özel ya da başka bir projeden alınmış bir şey var mı?" diye açıkça sorulur.
 - **Önce resim, sonra test:** görünen her değişiklik önce bir kez çizilip sana gösterilir; uzun testler ancak senin onayından sonra başlar.
 - **Kırmızı ve sarıyı hemen düzelt:** iş ancak sıfır lint hatası, sıfır uyarı ve dokunulan her testin yeşil olmasıyla biter; "sonra bakarız" yok.
-- **Onay kapıları:** `git commit`, `git push`, dal ya da PR, e-posta, çalışan kodu silme, mağazaya yükleme senin açık onayın olmadan yapılmaz.
+- **Onay kapıları:** `git commit`, `git push`, dal ya da PR, e-posta, çalışan kodu silme, mağazaya yükleme ya da ödemeyle ilgili adım senin açık onayın olmadan yapılmaz.
 - **Lisans güvenli açık kaynak araştırması:** her yeni özellik GitHub aramasıyla başlar; kod yalnız MIT, Apache-2.0, BSD ya da ISC altında ve atıfla alınır; GPL, AGPL, NC ve belirsiz projeler yalnız fikir için okunur.
 - **Hukuk uyum modülü:** `legal-ip-advisor`'ın özellikleri karşı denetlediği örnek bir modül (Türkiye + AB); ajanlar seni avukata göndermek yerine resmî kaynaklardan karar verir ve en temkinli seçeneği uygular. Kendi ülkenin modülünü koy.
-- **Ortak cihaz ve derleme kilidi:** birden çok ajan aynı telefonu, emülatörü ya da proje derlemesini kullanabilecekse, bir kilit dosyası sıra beklemelerini sağlar; paralel ajanlar birbirinin derlemesini çökertmez.
+- **Ortak cihaz ve derleme kilidi, derleme belleği:** birden çok ajan aynı telefonu, emülatörü ya da proje derlemesini kullanabilecekse, bir kilit dosyası sıra beklemelerini sağlar; paralel ajanlar birbirinin derlemesini çökertmez. Derleyici belleği yetmezse ajanlar yeniden denemek yerine projenin derleme ayarlarında bellek sınırını makineye göre yükseltir.
 - **Yarıda kalan ajanı sürdürme:** ağ ya da API hatasından sonra ajan baştan başlatılmaz, kaldığı yerden sürdürülür; biten düzenlemeler korunur.
 - **Efor seçimi:** normal işte yüksek, zor kısımlarda (tekrarlayan hata, güvenlik, mimari) ekstra yüksek efor; model her ajan için ayrı ayarlıdır.
+- **Ayar izleme ve güvenlik ayarları örneği:** oturum başında Claude, Claude Code ayarlarına bakar ve neyin yanlış olduğunu tek satırda söyler; `settings.example.json` isteğe bağlı bir izin kümesidir (commit, push ve sürüm yayını her seferinde sorar; gizli dosyalar ve geçmişi silen git komutları yasaktır).
 
 ## Nasıl çalışır
 
@@ -49,6 +53,11 @@ flowchart TD
     L -->|evet| M[Commit]
 ```
 
+Alt ajanlar `~/.claude/CLAUDE.md` dosyanı kendiliğinden yükler (Claude Code
+[alt ajanlar belgesi](https://code.claude.com/docs/en/sub-agents)). Ajan dosyalarının kısa olmasının nedeni budur:
+Çalışma disiplini gibi ortak kurallar `CLAUDE.md` içinde bir kez yazılıdır, her ajan dosyasında yalnız o rolün kendi
+kuralları durur.
+
 Ayrıntı: [docs/how-it-works.tr.md](docs/how-it-works.tr.md).
 
 ## 26 ajan
@@ -59,30 +68,30 @@ kabuk, **Web** = WebFetch (ayrıca WebSearch varsa belirtilmiş), **Docs** = con
 
 | Ajan | Rol | Tür | Model | Efor | Erişim |
 |---|---|---|---|---|---|
-| `project-lead` | Ekibi yönetir, uzman brifini yazar, onay kapılarını uygular | Lider | inherit | - | RO, Bash, Agent |
-| `android-developer` | Android (Kotlin, Jetpack Compose) ve iOS/KMP uygulama kodu, testleriyle | Çekirdek yazar | inherit | - | RW, Bash, Web, Docs |
+| `project-lead` | Ekibi yönetir, uzman brifini yazar, onay kapılarını uygular | Lider | inherit | - | RW, Bash, Agent, Web (+WebSearch), Docs |
+| `android-developer` | Yerel Android ve Kotlin Multiplatform (Kotlin, Jetpack Compose) uygulama kodu, testleriyle | Çekirdek yazar | inherit | - | RW, Bash, Web, Docs |
 | `ios-developer` | iOS (Swift, SwiftUI, KMP ortak kod), Android ile eşitlik | Çekirdek yazar | inherit | - | RW, Bash, Web, Docs |
 | `web-developer` | Web ön yüzleri ve PHP/JS siteleri, önce güvenlik | Çekirdek yazar | inherit | - | RW, Bash, Web, Docs |
 | `backend-developer` | Sunucu, API, bulut fonksiyonları, veritabanı | Çekirdek yazar | inherit | - | RW, Bash, Web, Docs |
-| `ai-ml-engineer` | Cihaz üstü yapay zekâ: konuşma, ses gramerleri, ML modelleri, istemler ve değerlendirme setleri | Çekirdek yazar | inherit | - | RW, Bash, Web, Docs |
+| `ai-ml-engineer` | Cihaz üstü yapay zekâ: konuşma, ses gramerleri, ML modelleri, istemler ve değerlendirme setleri | Çekirdek yazar | inherit | - | RW, Bash, Web (+WebSearch), Docs |
 | `test-engineer` | Otomatik testler ve test verisi; hatalar önce başarısız testle yeniden üretilir | Çekirdek yazar | sonnet | - | RW, Bash, Web, Docs |
 | `data-asset-engineer` | Veri hatları, derleme betikleri, lisanslı varlıklar ve boyut bütçeleri | Çekirdek yazar | sonnet | - | RW, Bash, Web, Docs |
-| `localization-ux-writer` | Uygulama metinleri, çeviriler, ses cümleleri, mağaza metinleri | Çekirdek yazar | sonnet | - | RW, Bash, Web, Docs |
-| `docs-writer` | README, CHANGELOG, devir notları, mağaza ve gizlilik metni taslakları | Çekirdek yazar | sonnet | - | RW, Bash, Web, Docs |
+| `localization-ux-writer` | Uygulama metinleri, çeviriler, ses cümleleri, mağaza metinleri | Çekirdek yazar | sonnet | - | RW, Bash, Web |
+| `docs-writer` | README, CHANGELOG, devir notları, mağaza ve gizlilik metni taslakları | Çekirdek yazar | sonnet | - | RW, Web |
 | `devops-engineer` | Derleme, CI/CD, imzalama, mağaza paketleme, boyut bütçesi | Çekirdek yazar | inherit | - | RW, Bash, Web, Docs |
 | `code-reviewer` | Ölü kod, sıfır uyarı, kök neden düzeltmesi, değişiklik denetimi | Çekirdek inceleyen | inherit | - | RO, Bash, Web, Docs |
-| `security-auditor` | Web/PHP ve mobil güvenlik, gizlilik hukuku uyumu, gizli anahtarlar | Çekirdek inceleyen | inherit | - | RO, Bash, Web, Docs |
+| `security-auditor` | Web/PHP ve mobil güvenlik, gizlilik hukuku uyumu, gizli anahtarlar | Çekirdek inceleyen | inherit | - | RO, Bash, Web (+WebSearch), Docs |
 | `qa-accessibility-lead` | Otomatik testler, ISO/IEC 25010, WCAG, çevrimdışı ve hata dayanıklılığı | Çekirdek inceleyen | sonnet | medium | RO, Bash, Web, Docs |
 | `ui-ux-architect` | Koddan önce tel çerçeveler (ASCII, Mermaid, SVG); arayüz tasarımı | Çekirdek inceleyen | sonnet | medium | RO, Web, Docs |
-| `legal-ip-advisor` | Telif, marka, lisans ve gizlilik hukuku riskleri | Çekirdek inceleyen | inherit | - | RO, Web, Docs |
+| `legal-ip-advisor` | Telif, marka, lisans ve gizlilik hukuku riskleri | Çekirdek inceleyen | inherit | - | RO, Web (+WebSearch), Docs |
 | `performance-optimizer` | Paket boyutu, Lighthouse, bellek ve kare hızı | Çekirdek inceleyen | sonnet | medium | RO, Bash, Web, Docs |
-| `mobile-store-specialist` | Android/iOS eşitliği, mağaza uyumu, yaş dereceleri | Çekirdek inceleyen | sonnet | medium | RO, Bash, Web, Docs |
-| `competitor-analyst` | Rakip uygulama, oyun ve site karşılaştırması | Çekirdek inceleyen | sonnet | medium | RO, Web (+WebSearch), Docs |
-| `growth-aso-seo` | Mağaza sayfası eniyilemesi, teknik SEO, yayına hazırlık | Çekirdek inceleyen | sonnet | medium | RO, Web, Docs |
+| `mobile-store-specialist` | Android/iOS eşitliği, mağaza uyumu, yaş dereceleri | Çekirdek inceleyen | sonnet | medium | RO, Bash, Web (+WebSearch), Docs |
+| `competitor-analyst` | Rakip uygulama, oyun ve site karşılaştırması | Çekirdek inceleyen | sonnet | medium | RO, Web (+WebSearch) |
+| `growth-aso-seo` | Mağaza sayfası eniyilemesi, teknik SEO, yayına hazırlık | Çekirdek inceleyen | sonnet | medium | RO, Web (+WebSearch) |
 | `release-git-manager` | Bağımlılık sürümleri, `git status`/diff denetimi, git onay kapısı | Çekirdek inceleyen | haiku | low | RO, Bash, Web, Docs |
 | `content-writer` | Blog, sosyal medya, e-posta ve YouTube metinleri | Yedek yazar | sonnet | - | RW, Web (+WebSearch) |
-| `video-producer` | Video/ses hatları, altyazı, YouTube API otomasyonu | Yedek yazar | sonnet | - | RW, Bash, Web, Docs |
-| `game-developer` | Özgün oyunlar (Godot, Unity, web), testleriyle | Yedek yazar | inherit | - | RW, Bash, Web, Docs |
+| `video-producer` | Video/ses hatları, altyazı, YouTube API otomasyonu | Yedek yazar | sonnet | - | RW, Bash, Web (+WebSearch), Docs |
+| `game-developer` | Özgün oyunlar (Godot, Unity, web), testleriyle | Yedek yazar | inherit | - | RW, Bash, Web (+WebSearch), Docs |
 | `visual-designer` | Özgün SVG simgeler, logolar, tasarım belirteçleri, küçük resim şablonları | Yedek yazar | sonnet | - | RW, Bash, Web |
 | `data-analyst` | SQL, tablolar, panolar, gizlilik güvenli analitik | Yedek yazar | sonnet | - | RW, Bash, Web, Docs |
 
@@ -114,7 +123,8 @@ komutlar bunu yapar).
 ### 1. yol: tek indirme (her şey tek zip'te)
 
 **[claude-code-expert-team.zip](https://github.com/eLeNDeS59/claude-code-expert-team/releases/latest/download/claude-code-expert-team.zip)**
-dosyasını indir (son sürüm). İçinde hazır bir `.claude` klasörü var: `CLAUDE.md`, 26 ajanın hepsi ve araçlar. Önce
+dosyasını indir (son sürüm). İçinde hazır bir `.claude` klasörü var: `CLAUDE.md`, 26 ajanın hepsi ve araçlar
+(`settings.example.json` depoda yanında durur ve isteğe bağlıdır, aşağıdaki "Güvenlik ayarları" bölümüne bak). Önce
 kendi `~/.claude/CLAUDE.md`, `agents/` ve `tools/` dosyalarını yedekle, sonra zip'i ana klasörüne (macOS/Linux'ta `~`,
 Windows'ta `C:\Users\<adın>`) çıkar; içindeki `.claude` klasörü seninkiyle birleşir. Zip'teki `INSTALL.txt` aynı şeyi
 İngilizce ve Türkçe anlatır.
@@ -155,6 +165,33 @@ olan Windows içindir):
 pwsh -NoProfile -File ~/.claude/tools/env-check.ps1 -Profile common
 ```
 
+İstersen `settings.example.json` içindeki güvenlik ayarlarını da kendi `~/.claude/settings.json` dosyana ekle (kendiliğinden
+kopyalanmaz, çünkü mevcut ayarlarınla birleştirilmesi gerekir; sonraki bölüme bak).
+
+## Güvenlik ayarları (isteğe bağlı)
+
+`settings.example.json` yalnız Claude Code için bir `permissions` (izinler) bloğu içerir; eklenti, pazar yeri ya da kişisel
+anahtar yoktur. Claude Code izin kurallarını **önce deny, sonra ask, sonra allow** sırasıyla değerlendirir: eşleşen ilk
+kural geçerlidir, yani `deny` her zaman `ask` ve `allow` kurallarının önüne geçer.
+
+- **`ask`** (98 kural, `Bash` ve `PowerShell` için aynı küme): Claude her seferinde onayını sorar. `git commit`,
+  `git push`, dal açma, merge, rebase, etiket, pull request, sürüm yayını ve yayın yapan diğer `gh` komutları ile
+  yinelemeli silme için kullanılır.
+- **`deny`** (103 kural): Claude'un yerleşik araçlarının bunu yapması durdurulur. Gizli dosyaları okuma (`.env*`, anahtar
+  deposu, sertifika, anahtar dosyaları, servis hesabı JSON'u, `~/.ssh`, git, npm, `.netrc` ve AWS kimlik bilgileri,
+  GitHub CLI kimlik bilgileri), `.env*` düzenleme, geçmişi ya da işi silen git komutları (`reset --hard`, `clean`,
+  `restore`, `checkout --`, `stash drop`/`clear`, `reflog expire`, `gc --prune`, `filter-branch`, `update-ref -d`),
+  zorla push ve `gh auth token` için kullanılır.
+
+Bu kurallar Claude'un yerleşik araçlarını ve olağan kabuk biçimlerini durdurur; sert bir güvenlik sınırı değildir (bir betik
+yine de dosyaya erişebilir). Sert sınır için Claude Code'un sandbox özelliğini kullan; bkz.
+[izinler](https://code.claude.com/docs/en/permissions) ve [sandbox](https://code.claude.com/docs/en/sandboxing) belgeleri.
+
+Kullanmak için kendi dosyanın üzerine yazma: `~/.claude/settings.json` dosyasını aç, `ask` ve `deny` listelerini
+mevcut `"permissions"` bloğuna birleştir (blok yoksa oluştur). Kurallar hem `Bash` hem `PowerShell` aracı için yazılıdır.
+İşine yaramayan satırı silebilirsin. Kaynak: Claude Code izinler belgesi, <https://code.claude.com/docs/en/permissions>.
+Bu kurallar bir güvenlik ağıdır; `CLAUDE.md` içindeki onay kapılarının yerini tutmaz.
+
 ## Özelleştirme
 
 İndirdiğin kopyayı kendi kullanımın için uyarlayabilirsin; işe Owner profile yer tutucularıyla başla, bkz.
@@ -180,8 +217,9 @@ ekstra yüksek eforu sana sormadan seçmesini söyler.
 dahil); değiştirilmiş sürümü yayımlayamazsın (CC BY-ND 4.0). GitHub'daki asıl depo yalnız bakımcı tarafından
 güncellenir.
 
-**Zorlayıcı mı?** Hayır. Claude'un okuduğu bir talimat kümesi; sonuç modele ve raporları okumana bağlıdır. Kendi
-incelemenin yerini tutmaz.
+**Zorlayıcı mı?** `CLAUDE.md`'nin kendisi değil: kuralları Claude'un okuduğu talimatlardır; sonuç modele ve raporları
+okumana bağlıdır. İsteğe bağlı izin ayarları ise Claude'un araçlarının listedeki komutları çalıştırmasını gerçekten
+durdurur, ama mutlak değildir ("Güvenlik ayarları" bölümüne bak). İkisi de kendi incelemenin yerini tutmaz.
 
 **Claude kendi başına neye izin alıyor?** Bölüm 1'deki kalıcı onay, Claude'un resmî kaynaklardan araç kurmasına ve MCP
 sunucusu ya da beceri eklemesine sormadan izin verir; parola, anahtar ya da ödeme gerektiren hiçbir şeyi yapmaz ve sana
@@ -190,9 +228,7 @@ tek satırda bildirir. Kurmadan önce `CLAUDE.md` dosyasını oku.
 **Yalnız Windows'ta mı çalışır?** Kurallar ve ajanlar düz Markdown'dır, işletim sistemine bağlı değildir. Yalnız
 `env-check.ps1` Windows/PowerShell odaklıdır.
 
-## Emeği geçen ve lisans
-
-Hazırlayan: Metin Eriş ([@eLeNDeS59](https://github.com/eLeNDeS59)).
+## Lisans
 
 [Creative Commons Atıf-Türetilemez 4.0 Uluslararası (CC BY-ND 4.0)](LICENSE) ile lisanslıdır. Atıf yaparak, ticari
 amaçla da paylaşabilirsin; değiştirilmiş sürümünü yayımlayamazsın.

@@ -1,5 +1,35 @@
 # Changelog
 
+## 1.1.2 - 2026-11-29
+
+- `CLAUDE.md` restructured into 7 sections: identity and communication; guardrails, security, legal and licences;
+  execution workflow; multi-agent orchestration with sizing and concurrency locks; engineering and design standards;
+  pre-delivery verification, rulebook and release pipeline; environment check and Claude Code settings watch. The
+  Owner profile and the example legal module are kept.
+- `CLAUDE.md`: new **Working Discipline** block that every agent follows (better the brief, fix what you find on the
+  way, time limits and honest status, stay in scope, consistency, know your limits, sources first, build memory sized
+  to the project, independent review before anything public, reviewers judge the real result).
+- `CLAUDE.md`: **Five-Layer Pre-Delivery Verification**, the mandatory **Rulebook** (`docs/rules/<section>.md`),
+  shared device and build locks with a stale-lock rule, and the Claude Code settings watch.
+- All 26 agents shortened: sub-agents load `CLAUDE.md` themselves (see the Claude Code sub-agents documentation), so
+  shared rules live there once and each agent file keeps only its role's rules; reports go to the owner's language.
+- Agent tool changes: `project-lead` now has Edit/Write, web search, WebFetch and the context7 tools; `docs-writer` and `localization-ux-writer` lost
+  the context7 tools (and `docs-writer` the shell); `competitor-analyst` and `growth-aso-seo` lost the context7 tools;
+  several agents (`ai-ml-engineer`, `security-auditor`, `legal-ip-advisor`, `mobile-store-specialist`,
+  `growth-aso-seo`, `video-producer`, `game-developer`) gained WebSearch; `android-developer` now covers native
+  Android and Kotlin Multiplatform only (iOS stays with `ios-developer`).
+- New `settings.example.json`: an optional `permissions` block (ask before commits, pushes, PRs and releases; deny
+  secret files incl. SSH, git, npm and AWS credentials, history-destroying git commands, force pushes and
+  `gh auth token`), with a "Safety settings" section in the README that says plainly it is not a hard security
+  boundary (use Claude Code's sandbox for that).
+- `CLAUDE.md`: new **Lessons Loop** (repair, narrowest rule, automatic guard, one line in `~/.claude/lessons.md`) and
+  an empty `lessons.md` template in the repository root.
+- `CLAUDE.md`: device tests run on an emulator by default, on the owner's own device only when the project's
+  `CLAUDE.md` says so and after a data backup; installs go only to the locked device by name (`adb -s` /
+  `ANDROID_SERIAL`), never to every connected device; the stricter rule wins over a project's `CLAUDE.md`; the settings
+  watch never prints secret values; examples made more general.
+- README, README.tr, `docs/how-it-works` and `docs/customize` (English and Turkish) updated to the new structure.
+
 ## 1.1.1 - 2026-11-28
 
 - Examples in `CLAUDE.md`, the agents and the docs are now general (totals, reminders, forms, sign-up, a mistake

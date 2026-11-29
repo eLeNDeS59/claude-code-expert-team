@@ -19,16 +19,20 @@ ever see it. The rules were written by one developer for their own daily work an
 ## Highlights
 
 - **Expert brief:** your everyday words become a specialist's brief before any agent starts (`CLAUDE.md` section 3, step 1).
-- **Real-life checks, flaws found before you do:** everything that models something real passes five checks: real-life rules first, measurable rules turned into automatic checks, a self-review of the real result like a demanding critic, a walkthrough as the person who will use it (do the task from start to finish, recover from a mistake, use the screen one-handed), and going beyond one expert (several experts' eyes, every case instead of a sample, every number computed twice, a deliberate attempt to break it).
-- **Every rule has a source and a test:** each real-world rule (a law article, a rate, a formula, a safety dimension) is written into a per-section rulebook with its official source and the test that proves it; yearly values are re-checked every 1 January and never guessed.
+- **Working Discipline:** one shared block in `CLAUDE.md` section 4 that every agent follows (agents load `CLAUDE.md` themselves, so the agent files stay short): better the brief, fix what you find on the way, time limits and honest status, stay in scope, consistency, know your limits, sources first, build memory sized to the project.
+- **Five-layer pre-delivery verification:** everything that models something real passes five checks before you see it: real-life rules first, measurable rules turned into automatic checks, a self-review of the real result like a demanding critic, a walkthrough as the person who will use it (do the task from start to finish, recover from a mistake, use the screen one-handed), and going beyond one expert (several experts' eyes, every case instead of a sample, every number computed twice, a deliberate attempt to break it).
+- **Rulebook:** each real-world rule (a law article, a rate, a formula, a safety dimension) is written into a per-section rulebook (`docs/rules/<section>.md`) with its official source, the code location and the test that proves it; yearly values are re-checked every 1 January and never guessed.
+- **Lessons Loop:** when an agent's mistake comes to light, the lead repairs it, adds the narrowest rule that stops it happening again, adds an automatic guard where possible (test, lint or permission rule, hook) and records one line in `~/.claude/lessons.md` (`lessons.md` in this repository is the empty template).
+- **Independent review before anything public:** repositories, releases, store listings, websites and e-mail drafts get one pass by an agent that did not write them, asked whether anything is personal, private or taken from another project.
 - **Picture before tests:** every visible change is rendered once and shown to you first; long tests start only after your OK.
 - **Red and yellow at once:** a task is done only with zero lint errors, zero warnings and every touched test green; nothing is left "for later".
 - **Approval gates:** no `git commit`, `git push`, branch or PR, no e-mail, no deletion of working code, no store upload or payment-related step without your explicit yes.
 - **Licence-safe open-source research:** every new feature starts with a GitHub search; code is reused only under MIT, Apache-2.0, BSD or ISC with attribution; GPL, AGPL, NC and unclear projects are read for ideas only.
 - **Legal compliance module:** an example module (Türkiye + EU) that `legal-ip-advisor` checks features against; the agents decide from official sources and pick the most conservative option instead of sending you to a lawyer. Swap in your own country's module.
-- **Shared-device and build locks:** when several agents could use one phone, emulator or project build, a lock file makes them take turns, so parallel agents never crash each other's builds.
+- **Shared-device and build locks, build memory:** when several agents could use one phone, emulator or project build, a lock file makes them take turns, so parallel agents never crash each other's builds; when a compiler runs out of memory the agents raise its heap in the project's build settings (sized to the machine) instead of retrying.
 - **Interrupted-agent resume:** after a network or API error an agent is resumed, not restarted, so finished edits are kept.
 - **Effort selection:** high effort for normal work, extra high for hard parts (repeated failures, security, architecture); models are set per agent.
+- **Settings watch and safety settings example:** at session start Claude checks your Claude Code settings and tells you in one line what is off; `settings.example.json` is an optional permission set (commits, pushes and releases ask first; secret files and history-destroying git commands are denied).
 
 ## How it works
 
@@ -49,6 +53,10 @@ flowchart TD
     L -->|yes| M[Commit]
 ```
 
+Sub-agents load your `~/.claude/CLAUDE.md` on their own (see the Claude Code
+[sub-agents documentation](https://code.claude.com/docs/en/sub-agents)). That is why the agent files are short: shared
+rules such as the Working Discipline live once in `CLAUDE.md`, and each agent file only holds that role's own rules.
+
 More detail: [docs/how-it-works.md](docs/how-it-works.md).
 
 ## The 26 agents
@@ -59,30 +67,30 @@ frontmatter. Access legend: **RW** = has the Edit/Write tools, **RO** = no Edit/
 
 | Agent | Role | Kind | Model | Effort | Access |
 |---|---|---|---|---|---|
-| `project-lead` | Orchestrates the team, writes the expert brief, enforces approval gates | Lead | inherit | - | RO, Bash, Agent |
-| `android-developer` | Android (Kotlin, Jetpack Compose) and iOS/KMP app code, with tests | Core writer | inherit | - | RW, Bash, Web, Docs |
+| `project-lead` | Orchestrates the team, writes the expert brief, enforces approval gates | Lead | inherit | - | RW, Bash, Agent, Web (+WebSearch), Docs |
+| `android-developer` | Native Android and Kotlin Multiplatform (Kotlin, Jetpack Compose) app code, with tests | Core writer | inherit | - | RW, Bash, Web, Docs |
 | `ios-developer` | iOS (Swift, SwiftUI, KMP shared code), parity with Android | Core writer | inherit | - | RW, Bash, Web, Docs |
 | `web-developer` | Web front ends and PHP/JS sites, security first | Core writer | inherit | - | RW, Bash, Web, Docs |
 | `backend-developer` | Servers, APIs, cloud functions, databases | Core writer | inherit | - | RW, Bash, Web, Docs |
-| `ai-ml-engineer` | On-device AI: speech, voice grammars, ML models, prompts and evaluation sets | Core writer | inherit | - | RW, Bash, Web, Docs |
+| `ai-ml-engineer` | On-device AI: speech, voice grammars, ML models, prompts and evaluation sets | Core writer | inherit | - | RW, Bash, Web (+WebSearch), Docs |
 | `test-engineer` | Automated tests and fixtures; bugs reproduced as failing tests first | Core writer | sonnet | - | RW, Bash, Web, Docs |
 | `data-asset-engineer` | Data pipelines, build scripts, licensed assets with size budgets | Core writer | sonnet | - | RW, Bash, Web, Docs |
-| `localization-ux-writer` | App copy, translations, voice phrases, store texts | Core writer | sonnet | - | RW, Bash, Web, Docs |
-| `docs-writer` | README, CHANGELOG, handoff notes, listing and policy drafts | Core writer | sonnet | - | RW, Bash, Web, Docs |
+| `localization-ux-writer` | App copy, translations, voice phrases, store texts | Core writer | sonnet | - | RW, Bash, Web |
+| `docs-writer` | README, CHANGELOG, handoff notes, listing and policy drafts | Core writer | sonnet | - | RW, Web |
 | `devops-engineer` | Build, CI/CD, signing, store packaging, size budgets | Core writer | inherit | - | RW, Bash, Web, Docs |
 | `code-reviewer` | Dead code, zero-warning builds, root-cause fixes, change control | Core reviewer | inherit | - | RO, Bash, Web, Docs |
-| `security-auditor` | Web/PHP and mobile security, privacy-law compliance, secrets | Core reviewer | inherit | - | RO, Bash, Web, Docs |
+| `security-auditor` | Web/PHP and mobile security, privacy-law compliance, secrets | Core reviewer | inherit | - | RO, Bash, Web (+WebSearch), Docs |
 | `qa-accessibility-lead` | Automated tests, ISO/IEC 25010, WCAG, offline and error resilience | Core reviewer | sonnet | medium | RO, Bash, Web, Docs |
 | `ui-ux-architect` | Wireframes (ASCII, Mermaid, SVG) before code; interface design | Core reviewer | sonnet | medium | RO, Web, Docs |
-| `legal-ip-advisor` | Copyright, trademark, licence and privacy-law risks | Core reviewer | inherit | - | RO, Web, Docs |
+| `legal-ip-advisor` | Copyright, trademark, licence and privacy-law risks | Core reviewer | inherit | - | RO, Web (+WebSearch), Docs |
 | `performance-optimizer` | Bundle size, Lighthouse, memory and frame rate | Core reviewer | sonnet | medium | RO, Bash, Web, Docs |
-| `mobile-store-specialist` | Android/iOS parity, store compliance, age ratings | Core reviewer | sonnet | medium | RO, Bash, Web, Docs |
-| `competitor-analyst` | Benchmarks competing apps, games and sites | Core reviewer | sonnet | medium | RO, Web (+WebSearch), Docs |
-| `growth-aso-seo` | Store listing optimisation, technical SEO, launch readiness | Core reviewer | sonnet | medium | RO, Web, Docs |
+| `mobile-store-specialist` | Android/iOS parity, store compliance, age ratings | Core reviewer | sonnet | medium | RO, Bash, Web (+WebSearch), Docs |
+| `competitor-analyst` | Benchmarks competing apps, games and sites | Core reviewer | sonnet | medium | RO, Web (+WebSearch) |
+| `growth-aso-seo` | Store listing optimisation, technical SEO, launch readiness | Core reviewer | sonnet | medium | RO, Web (+WebSearch) |
 | `release-git-manager` | Dependency versions, `git status`/diff audits, git approval gate | Core reviewer | haiku | low | RO, Bash, Web, Docs |
 | `content-writer` | Blog, social, e-mail and YouTube script copy | Bench writer | sonnet | - | RW, Web (+WebSearch) |
-| `video-producer` | Video/audio pipelines, subtitles, YouTube API automation | Bench writer | sonnet | - | RW, Bash, Web, Docs |
-| `game-developer` | Original games (Godot, Unity, web), with tests | Bench writer | inherit | - | RW, Bash, Web, Docs |
+| `video-producer` | Video/audio pipelines, subtitles, YouTube API automation | Bench writer | sonnet | - | RW, Bash, Web (+WebSearch), Docs |
+| `game-developer` | Original games (Godot, Unity, web), with tests | Bench writer | inherit | - | RW, Bash, Web (+WebSearch), Docs |
 | `visual-designer` | Original SVG icons, logos, design tokens, thumbnails | Bench writer | sonnet | - | RW, Bash, Web |
 | `data-analyst` | SQL, spreadsheets, dashboards, privacy-safe analytics | Bench writer | sonnet | - | RW, Bash, Web, Docs |
 
@@ -114,7 +122,8 @@ below do it).
 ### Option 1: one download (everything in one zip)
 
 Download **[claude-code-expert-team.zip](https://github.com/eLeNDeS59/claude-code-expert-team/releases/latest/download/claude-code-expert-team.zip)**
-(latest release). It holds a ready `.claude` folder: `CLAUDE.md`, all 26 agents and the tools. Back up your own
+(latest release). It holds a ready `.claude` folder: `CLAUDE.md`, all 26 agents and the tools (`settings.example.json`
+sits next to it in the repository and is optional, see "Safety settings" below). Back up your own
 `~/.claude/CLAUDE.md`, `agents/` and `tools/` first, then extract the zip into your home folder (`~` on macOS/Linux,
 `C:\Users\<you>` on Windows) so its `.claude` folder merges with yours. `INSTALL.txt` inside the zip says the same in
 English and Turkish.
@@ -155,6 +164,35 @@ Windows with PowerShell 7):
 pwsh -NoProfile -File ~/.claude/tools/env-check.ps1 -Profile common
 ```
 
+Optionally also add the safety settings from `settings.example.json` to your own `~/.claude/settings.json` (it is not
+copied automatically, because it must be merged with your existing settings; see the next section).
+
+## Safety settings (optional)
+
+`settings.example.json` holds only a `permissions` block for Claude Code. It does not contain plugins, marketplaces or
+any personal key. Claude Code evaluates permission rules in the order **deny, then ask, then allow**: the first
+matching rule wins, so a `deny` always beats an `ask` or an `allow`.
+
+- **`ask`** (98 rules, the same set for `Bash` and `PowerShell`): Claude asks for your confirmation every time. Used for
+  `git commit`, `git push`, branch creation, merge, rebase, tags, pull requests, releases and other `gh` commands that
+  publish, and for recursive deletes.
+- **`deny`** (103 rules): Claude's built-in tools are stopped from doing it. Used for reading secret files (`.env*`,
+  keystores, certificates, key files, service-account JSON, `~/.ssh`, git, npm, `.netrc` and AWS credentials, GitHub
+  CLI credentials), editing `.env*`, git commands that destroy history or work (`reset --hard`, `clean`, `restore`,
+  `checkout --`, `stash drop`/`clear`, `reflog expire`, `gc --prune`, `filter-branch`, `update-ref -d`), force pushes
+  and `gh auth token`.
+
+These rules stop Claude's built-in tools and the usual shell forms; they are not a hard security boundary (a script can
+still reach a file). For a hard boundary use Claude Code's sandbox, see the
+[permissions](https://code.claude.com/docs/en/permissions) and [sandboxing](https://code.claude.com/docs/en/sandboxing)
+documentation.
+
+To use it, do not overwrite your own file: open `~/.claude/settings.json` and merge the `ask` and `deny` lists into the
+`"permissions"` block you already have (create the block if there is none). Rules are written for both the `Bash` and
+the `PowerShell` tool. Remove a line if it gets in your way. Source: the Claude Code permissions documentation,
+<https://code.claude.com/docs/en/permissions>. These rules are a safety net, not a substitute for the approval gates in
+`CLAUDE.md`.
+
 ## Customize
 
 You can adapt the copy you download for your own use, starting with the Owner profile placeholders; see
@@ -175,8 +213,9 @@ normal work and extra high for hard parts, without asking you.
 **Can I change it?** You can adapt the copy you download for your own use as you like (the Owner profile included). You
 cannot publish a modified version (CC BY-ND 4.0). The original repository on GitHub is updated only by the maintainer.
 
-**Is it enforced?** No. It is a set of instructions that Claude reads; results depend on the model and on you reading
-the reports. It does not replace your own review.
+**Is it enforced?** `CLAUDE.md` itself is not: its rules are instructions that Claude reads, and results depend on the
+model and on you reading the reports. The optional permission settings do stop Claude's tools from running the listed
+commands, but they are not absolute (see "Safety settings"). Neither replaces your own review.
 
 **What does it allow Claude to do on its own?** The standing approval in section 1 lets Claude install tools and
 add MCP servers or skills from official sources without asking, never anything needing your passwords, tokens or payment,
@@ -185,9 +224,7 @@ and it must tell you in one line. Read `CLAUDE.md` before you install it.
 **Does it only work on Windows?** The rules and agents are plain Markdown and do not depend on the OS. Only
 `env-check.ps1` is Windows/PowerShell-oriented.
 
-## Credits and licence
-
-Created by Metin Eriş ([@eLeNDeS59](https://github.com/eLeNDeS59)).
+## Licence
 
 Licensed under [Creative Commons Attribution-NoDerivatives 4.0 International (CC BY-ND 4.0)](LICENSE). You may
 share it, also commercially, with credit; you may not publish modified versions.
