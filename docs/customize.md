@@ -40,6 +40,18 @@ sizes the result, places it and records its licence.
 if you would rather be asked than blocked. See "Safety settings" in the [README](../README.md) and the
 [Claude Code permissions documentation](https://code.claude.com/docs/en/permissions).
 
+## Rules that are personal preferences
+
+A few rules reflect how the original owner likes to work and are worded so you can change them for your own copy:
+
+- **Plain Words, No Code** (section 1): delete it if you read code.
+- **Deletions Decided by the Lead** (section 2): the file includes the stricter alternative (approve every deletion
+  yourself) in italics; use it if you prefer.
+- **Model names** (section 4 and the agents' frontmatter): `security-auditor` uses the model name `fable`. If your
+  Claude Code has no such model, change `model: fable` to `model: inherit` in `agents/security-auditor.md`.
+- **Post-Quantum Encryption by Default** (section 2) and the **Installed Skills & Plugins compatibility map**
+  (section 4) are general; keep them unless a project has a reason not to.
+
 ## Per-project rules
 
 Each project can have its own `CLAUDE.md` with project details (names, features, devices, commands). The global file

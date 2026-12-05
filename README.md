@@ -19,14 +19,20 @@ ever see it. The rules were written by one developer for their own daily work an
 ## Highlights
 
 - **Expert brief:** your everyday words become a specialist's brief before any agent starts (`CLAUDE.md` section 3, step 1).
-- **Working Discipline:** one shared block in `CLAUDE.md` section 4 that every agent follows (agents load `CLAUDE.md` themselves, so the agent files stay short): better the brief, fix what you find on the way, time limits and honest status, stay in scope, consistency, know your limits, sources first, build memory sized to the project.
+- **Working Discipline:** one shared block in `CLAUDE.md` section 4 that every agent follows (agents load `CLAUDE.md` themselves, so the agent files stay short): better the brief, fix what you find on the way, time limits and honest status, stay in scope, consistency, know your limits, sources first, app memory decided by Claude, no bad work or wasted quota, agent memory, build memory sized to the project.
+- **Certainty gate:** an agent reports "done" only with evidence per claim (the command it ran and its result). Eight known weak spots are checked before every report: device tests (a test that never ran is "not run"), warnings (proven by a real non-quiet build plus lint), user data (damaged file, newer format, double restore, crash mid-write), real use on the real device, the owner's words (built as meant, naming the reading chosen), generated content (separate native-level review), crashes (crash records read after every install and a scripted stress pass; any crash blocks "done") and shared machines (atomic locks, installs only to the locked device).
+- **Red-team security agent:** `security-auditor` attacks your own app and services (never third-party systems, production data or your phone), proves each weakness with a reproducible attack, fixes the root cause, keeps the attack as a regression test, and its fixes get an independent `code-reviewer` pass. It runs on its own model tier (`fable`), which costs more per token than the default model.
+- **Post-quantum encryption by default:** key exchanges that protect user data use hybrid ML-KEM (X25519 + ML-KEM-768); the data itself AES-256-GCM or ChaCha20-Poly1305; on-device data under a platform-keystore key.
+- **Deletions decided by the lead:** no agent deletes anything on its own; `project-lead` decides and tells you in one plain line what goes away. Your own stored data is never deleted without your explicit yes. Other delivery rules: build what was approved, no regressions before an install, a red test never rolls the app back, delivery paths (reminders, alarms) checked where they are set, user data survives every exit, real use on the real device.
+- **Plain words, no code:** questions and reports to you describe what you would see or lose, never code or file names (delete this rule if you read code).
+- **Skills and plugins compatibility map:** installed skills and plugins are methods, `CLAUDE.md` is the law: generic agents are replaced by roster agents, git steps stop at your gate, deletion steps only list candidates.
 - **Five-layer pre-delivery verification:** everything that models something real passes five checks before you see it: real-life rules first, measurable rules turned into automatic checks, a self-review of the real result like a demanding critic, a walkthrough as the person who will use it (do the task from start to finish, recover from a mistake, use the screen one-handed), and going beyond one expert (several experts' eyes, every case instead of a sample, every number computed twice, a deliberate attempt to break it).
 - **Rulebook:** each real-world rule (a law article, a rate, a formula, a safety dimension) is written into a per-section rulebook (`docs/rules/<section>.md`) with its official source, the code location and the test that proves it; yearly values are re-checked every 1 January and never guessed.
 - **Lessons Loop:** when an agent's mistake comes to light, the lead repairs it, adds the narrowest rule that stops it happening again, adds an automatic guard where possible (test, lint or permission rule, hook) and records one line in `~/.claude/lessons.md` (`lessons.md` in this repository is the empty template).
 - **Independent review before anything public:** repositories, releases, store listings, websites and e-mail drafts get one pass by an agent that did not write them, asked whether anything is personal, private or taken from another project.
 - **Picture before tests:** every visible change is rendered once and shown to you first; long tests start only after your OK.
 - **Red and yellow at once:** a task is done only with zero lint errors, zero warnings and every touched test green; nothing is left "for later".
-- **Approval gates:** no `git commit`, `git push`, branch or PR, no e-mail, no deletion of working code, no store upload or payment-related step without your explicit yes.
+- **Approval gates:** no `git commit`, `git push`, branch or PR, no e-mail, no store upload or payment-related step without your explicit yes; working code is never deleted by an agent on its own.
 - **Licence-safe open-source research:** every new feature starts with a GitHub search; code is reused only under MIT, Apache-2.0, BSD or ISC with attribution; GPL, AGPL, NC and unclear projects are read for ideas only.
 - **Legal compliance module:** an example module (Türkiye + EU) that `legal-ip-advisor` checks features against; the agents decide from official sources and pick the most conservative option instead of sending you to a lawyer. Swap in your own country's module.
 - **Shared-device and build locks, build memory:** when several agents could use one phone, emulator or project build, a lock file makes them take turns, so parallel agents never crash each other's builds; when a compiler runs out of memory the agents raise its heap in the project's build settings (sized to the machine) instead of retrying.
@@ -79,9 +85,9 @@ frontmatter. Access legend: **RW** = has the Edit/Write tools, **RO** = no Edit/
 | `docs-writer` | README, CHANGELOG, handoff notes, listing and policy drafts | Core writer | sonnet | - | RW, Web |
 | `devops-engineer` | Build, CI/CD, signing, store packaging, size budgets | Core writer | inherit | - | RW, Bash, Web, Docs |
 | `code-reviewer` | Dead code, zero-warning builds, root-cause fixes, change control | Core reviewer | inherit | - | RO, Bash, Web, Docs |
-| `security-auditor` | Web/PHP and mobile security, privacy-law compliance, secrets | Core reviewer | inherit | - | RO, Bash, Web (+WebSearch), Docs |
+| `security-auditor` | Red team: attacks your own app and services, then fixes and re-tests; web/PHP and mobile security, privacy-law compliance, secrets | Core writer | fable | - | RW, Bash, Web (+WebSearch), Docs |
 | `qa-accessibility-lead` | Automated tests, ISO/IEC 25010, WCAG, offline and error resilience | Core reviewer | sonnet | medium | RO, Bash, Web, Docs |
-| `ui-ux-architect` | Wireframes (ASCII, Mermaid, SVG) before code; interface design | Core reviewer | sonnet | medium | RO, Web, Docs |
+| `ui-ux-architect` | Wireframes (ASCII, Mermaid, SVG) before code; interface design | Core reviewer | inherit | - | RO, Web, Docs |
 | `legal-ip-advisor` | Copyright, trademark, licence and privacy-law risks | Core reviewer | inherit | - | RO, Web (+WebSearch), Docs |
 | `performance-optimizer` | Bundle size, Lighthouse, memory and frame rate | Core reviewer | sonnet | medium | RO, Bash, Web, Docs |
 | `mobile-store-specialist` | Android/iOS parity, store compliance, age ratings | Core reviewer | sonnet | medium | RO, Bash, Web (+WebSearch), Docs |
@@ -91,11 +97,13 @@ frontmatter. Access legend: **RW** = has the Edit/Write tools, **RO** = no Edit/
 | `content-writer` | Blog, social, e-mail and YouTube script copy | Bench writer | sonnet | - | RW, Web (+WebSearch) |
 | `video-producer` | Video/audio pipelines, subtitles, YouTube API automation | Bench writer | sonnet | - | RW, Bash, Web (+WebSearch), Docs |
 | `game-developer` | Original games (Godot, Unity, web), with tests | Bench writer | inherit | - | RW, Bash, Web (+WebSearch), Docs |
-| `visual-designer` | Original SVG icons, logos, design tokens, thumbnails | Bench writer | sonnet | - | RW, Bash, Web |
+| `visual-designer` | Original SVG icons, logos, design tokens, thumbnails | Bench writer | inherit | - | RW, Bash, Web |
 | `data-analyst` | SQL, spreadsheets, dashboards, privacy-safe analytics | Bench writer | sonnet | - | RW, Bash, Web, Docs |
 
-Every writer has at least one reviewer; the pairing by project type is the table in `CLAUDE.md` section 4. The bench
-writers are called only when a project needs them. At most 21 agents run at once.
+The roster is 1 lead, 11 core writers, 9 core reviewers and 5 bench writers. Every writer has at least one reviewer
+(`security-auditor` writes its own fixes, and an independent `code-reviewer` checks them); the pairing by project type
+is the table in `CLAUDE.md` section 4. The bench writers are called only when a project needs them. At most 21 agents
+run at once.
 
 ## Who is "the owner"?
 
@@ -206,9 +214,11 @@ and uploads are hard or impossible to undo, so each one waits for your explicit 
 (reading, tests, local edits) does not wait.
 
 **How are the model and effort chosen?** Per agent, in its frontmatter (`model:` and, for some, `effort:`): code that
-ships, security and law use the session's model (`inherit`), tests, assets, copy, docs, UX, QA, performance, store and
-market work use `sonnet`, the git summary uses `haiku`. In addition `CLAUDE.md` tells Claude to choose high effort for
-normal work and extra high for hard parts, without asking you.
+ships, law, signing and the designers (`ui-ux-architect`, `visual-designer`) use the session's model (`inherit`),
+`security-auditor` (the red team) uses `fable`, tests, assets, copy, docs, QA, performance, store and market work use
+`sonnet`, the git summary uses `haiku`. If your Claude Code has no model called `fable`, change that one line to
+`inherit`. In addition `CLAUDE.md` tells Claude to choose high effort for normal work and extra high for hard parts,
+without asking you.
 
 **Can I change it?** You can adapt the copy you download for your own use as you like (the Owner profile included). You
 cannot publish a modified version (CC BY-ND 4.0). The original repository on GitHub is updated only by the maintainer.
@@ -228,3 +238,5 @@ and it must tell you in one line. Read `CLAUDE.md` before you install it.
 
 Licensed under [Creative Commons Attribution-NoDerivatives 4.0 International (CC BY-ND 4.0)](LICENSE). You may
 share it, also commercially, with credit; you may not publish modified versions.
+
+Not legal advice: the legal module is an example, and you remain responsible for your own compliance.

@@ -40,20 +40,64 @@
    açık her şey (depo, sürüm, mağaza sayfası, site, e-posta taslağı) ayrıca onu yazmamış bir ajana bir kez incelettirilir.
 7. **Testlerden önce resim.** Görünen bir değişiklik bir kez çizilip sana gösterilir; uzun cihaz testleri ve tüm test
    paketi ancak senin onayından sonra koşar.
-8. **Önce kurulum, sonra git.** Testler yeşil olunca yapı test cihazına kurulur; sonra `git status` ve fark özeti
+8. **Önce kurulum, sonra git.** Testler yeşil olunca derleme test cihazına kurulur; sonra `git status` ve fark özeti
    gelir; commit yalnız senin onayınla yapılır. Push ve mağazaya yükleme yalnız sen açıkça söylediğinde.
 
 ## Her yerde geçerli güvenlik kuralları
 
-Sessiz silme yok, kodda gizli anahtar yok, `.env` okunmaz, onaysız commit ya da push yok, metnini birebir görmediğin
-e-posta gönderilmez, yalnız ücretli ticari kullanıma izin veren lisanslar, gerçek yerler için uydurma resim yok,
-tahmini fiyat yok.
+Hiçbir ajan kendi başına bir şey silmez: silmek istediğini listeler, kararı `project-lead` verir ve neyin ekrandan
+gideceğini, nedenini sana tek sade satırda söyler (her silme git'ten geri alınabilir; senin kendi sakladığın veri,
+açık "evet"in olmadan asla silinmez). Kodda gizli anahtar yok, `.env` okunmaz, onaysız commit ya da push yok, metnini
+birebir görmediğin e-posta gönderilmez, yalnız ücretli ticari kullanıma izin veren lisanslar, gerçek yerler için
+uydurma resim yok, tahmini fiyat yok. Kullanıcı verisini koruyan anahtar değişimleri hibrit kuantum sonrası şifreleme
+(X25519 + ML-KEM-768), verinin kendisi AES-256-GCM ya da ChaCha20-Poly1305 kullanır.
+
+## Sade sözler
+
+Sana yöneltilen sorular ve raporlar, ne göreceğini ya da neyi kaybedeceğini (bir ekran, bir düğme, bir ileti, verin),
+nedenini ve Claude'un önerisini kod ya da dosya adı olmadan anlatır. Teknik seçimler Claude'a aittir. Kod okuyorsan
+`CLAUDE.md` bölüm 1'deki bu kuralı sil.
 
 ## Çalışma disiplini
 
 Her ajan `CLAUDE.md` bölüm 4'teki aynı bloğa uyar: brifi geliştir, yolda bulduğunu düzelt, zaman sınırı ve dürüst
-durum, kapsamda kal ve yan etki bırakma, tutarlılık, sınırını bil, önce kaynak (tahmin yok), projeye göre ölçülen
-derleme belleği, yayından önce bağımsız inceleme ve gerçek sonucu yargılayan inceleyenler.
+durum, kapsamda kal ve yan etki bırakma, tutarlılık, sınırını bil, önce kaynak (tahmin yok), uygulama belleğine Claude'un
+kendisinin karar vermesi (işi sınırla, yığın belleğini sırf artırma), kötü iş, yavaşlık ve boşa giden kota olmaması
+(yalnız gerekeni oku, bağlamı olan ajanı yeniden kullan, yalnız dokunulan testleri koş, tek komut içinde bekle, paralel
+iş, kanıtı taşıyan brifler), ajan belleği (bir ajan, orta büyüklükte bir görev; büyük bir devam işi kısa bir brif ve not
+dosyasıyla yeni bir ajana gider), projeye göre ölçülen derleme belleği, yayından önce bağımsız inceleme ve gerçek sonucu
+yargılayan inceleyenler.
+
+## Kesinlik kapısı
+
+Ajan bir işi ancak her iddia için kanıtla (çalıştırdığı komut ve sonucu) "bitti" diye bildirir. Gerçek ajanların
+işinde bulunan sekiz zayıf nokta her rapordan önce kontrol edilir: cihaz testleri (hiç koşmayan test "koşmadı" diye
+bildirilir, asla "geçti" diye değil), uyarılar (gerçekten yeniden derleyen sessiz olmayan bir derleme ve lint ile
+kanıtlanır), kullanıcı verisi (her saklama yolu bozuk dosya, daha yeni biçim, iki kez geri yükleme, silmelerden sonra
+yeni telefona geri yükleme ve yazarken çökme ile denenir), gerçek kullanım (donanım ve arka plan özellikleri kullanıcının
+kullandığı gibi çalıştırılır; kimsenin izlemediği hareket "izlenmedi" diye bildirilir), sahibin sözleri (günlük hayatta
+kastedildiği gibi yapılır, iki okuma varsa seçilen okuma söylenir), üretilmiş içerik (ayrı, ana dili düzeyinde bir
+inceleme), çökmeler (gerçek cihaza her kurulumdan sonra çökme kayıtları okunur ve betikli bir stres turu yapılır; her
+çökme "bitti"yi engeller) ve ortak makineler (atomik kilitler, kurulum yalnız kilitlenen cihaza ve seri numarasıyla).
+İlgili teslim kuralları 5. ve 6. bölümdedir: onaylananı yap (onaylı taslak modeldir, yan yana karşılaştırılır), gerileme
+yok (her kurulumdan önce tüm uygulamayı gezen tur), kırmızı test uygulamayı geri götürmez (hangi tarafın eskidiğine
+karar ver; yalnız kanıtlanmış hata uygulama kodunu değiştirir), teslim yolları kurulduğu yerde denetlenir (hatırlatıcılar
+ve alarmlar onları susturabilecek her anahtarı kontrol eder) ve kullanıcı verisi her çıkışta korunur.
+
+## Kırmızı takım olarak güvenlik
+
+`security-auditor` yalnız inceleyen değil, yazan bir ajandır: projenin kendi uygulamasına ve servislerine saldırır
+(emülatörde, yerel ya da test arka ucunda, senin kendi bulut projende; asla üçüncü kişilerin sistemlerine, gerçek
+kullanıcı verisine ya da telefonuna değil), her zayıflığı tekrarlanabilir bir saldırıyla kanıtlar, kök nedeni düzeltir,
+saldırıyı regresyon testi olarak saklar ve yeniden koşar. Yazdığı her düzeltme yayına girmeden önce `project-lead`
+aracılığıyla bağımsız bir `code-reviewer` incelemesinden geçer.
+
+## Beceriler ve eklentiler
+
+Beceriler ve eklentiler yöntemdir; yasa `CLAUDE.md`'dir. 4. bölümde bir uyumluluk haritası vardır: genel bir ajan
+çağıracak beceri adımı bunun yerine uygun kadro ajanını kullanır; commit, push ya da PR açan her adım senin onay
+kapında durur; "kodu sil" adımları kodu silmez, kenara alır; kodu ya da veriyi dış servislere gönderen beceriler
+yalnız senin "evet"inden sonra çalışır. Kadro 26 ajan olarak kalır.
 
 ## Cihazlar
 
@@ -69,8 +113,12 @@ ekler ve `~/.claude/lessons.md` dosyasına tek satır yazar (biçim için depoda
 
 ## Modeller ve efor
 
-Her ajanın bilgi bloğunda ayarlıdır. `CLAUDE.md` ayrıca Claude'a normal işte yüksek, zor kısımlarda ekstra yüksek efor
-seçmesini söyler.
+Her ajanın bilgi bloğunda ayarlıdır. Katmanlar: `inherit` (oturumun modeli) yayına giden kod, `code-reviewer`,
+`legal-ip-advisor`, `devops-engineer`, `project-lead` ve tasarımcılar (`ui-ux-architect`, `visual-designer`) için;
+`fable` `security-auditor` (kırmızı takım) için; `sonnet` test, varlık, metin, belge, kalite, performans, mağaza, pazar
+ve diğer yedek yazarlar için; `haiku` git özeti için. Kadro 1 lider, 11 çekirdek yazar, 9 çekirdek inceleyen ve 5 yedek
+yazardır. `CLAUDE.md` ayrıca Claude'a normal işte yüksek, zor kısımlarda ekstra yüksek efor seçmesini söyler.
+Claude Code'unda `fable` adlı bir model yoksa `security-auditor` için `inherit` yaz.
 
 ## Ayar izleme
 

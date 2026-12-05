@@ -41,6 +41,18 @@ kotası dolduğunda kullanılır. Sonucu Claude boyutlandırır, yerleştirir ve
 sorulmasını istiyorsan `deny` listesinden `ask` listesine taşı. Bkz. [README](../README.tr.md) içindeki "Güvenlik
 ayarları" ve [Claude Code izinler belgesi](https://code.claude.com/docs/en/permissions).
 
+## Kişisel tercih olan kurallar
+
+Birkaç kural ilk sahibin çalışma biçimini yansıtır ve kendi kopyan için değiştirebilesin diye öyle yazılmıştır:
+
+- **Plain Words, No Code** (bölüm 1): kod okuyorsan sil.
+- **Deletions Decided by the Lead** (bölüm 2): dosyada daha sıkı seçenek (her silmeyi kendin onayla) italik olarak
+  yazılıdır; tercih edersen onu kullan.
+- **Model adları** (bölüm 4 ve ajanların bilgi bloğu): `security-auditor` `fable` model adını kullanır. Claude Code'unda
+  böyle bir model yoksa `agents/security-auditor.md` içinde `model: fable` satırını `model: inherit` yap.
+- **Post-Quantum Encryption by Default** (bölüm 2) ve **Installed Skills & Plugins compatibility map** (bölüm 4)
+  geneldir; bir projenin bunu bırakmak için nedeni yoksa koru.
+
 ## Projeye özel kurallar
 
 Her projenin proje ayrıntılarını (adlar, özellikler, cihazlar, komutlar) içeren kendi `CLAUDE.md` dosyası olabilir.

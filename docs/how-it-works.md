@@ -46,16 +46,57 @@ English | [Türkçe](how-it-works.tr.md)
 
 ## Safety rules that apply everywhere
 
-No silent deletion, no secrets in code, no reading `.env`, no commit or push without approval, no e-mail before you
-saw the exact text, licences that allow paid commercial use only, no made-up pictures of real places, no estimated
-prices.
+No agent deletes anything on its own: it lists what it wants to remove and `project-lead` decides, telling you in one
+plain line what goes away from the screen and why (every removal stays recoverable from git; your own stored data is
+never deleted without your explicit yes). No secrets in code, no reading `.env`, no commit or push without approval,
+no e-mail before you saw the exact text, licences that allow paid commercial use only, no made-up pictures of real
+places, no estimated prices. Key exchanges that protect user data use hybrid post-quantum encryption (X25519 +
+ML-KEM-768), and the data itself AES-256-GCM or ChaCha20-Poly1305.
+
+## Plain words
+
+Questions and reports to you describe what you would see or lose (a screen, a button, a message, your data), why, and
+Claude's recommendation, without code or file names. Technical choices are Claude's to make. If you read code, delete
+that rule in `CLAUDE.md` section 1.
 
 ## Working Discipline
 
 Every agent follows the same block in `CLAUDE.md` section 4: better the brief, fix what you find on the way, time
 limits and honest status, stay in scope with no side effects, consistency, know your limits, sources first with no
-guessing, build memory sized to the project, independent review before anything public, and reviewers who judge the
-real result.
+guessing, app memory decided by Claude (bound the work, never just raise the heap), no bad work, no slowness and no
+wasted quota (read only what is needed, reuse the agent that has the context, run only the touched tests, wait inside
+one command, parallel work, briefs that carry the evidence), agent memory (one agent, one task of moderate size; a big
+follow-up goes to a fresh agent with a short brief plus the notes file), build memory sized to the project,
+independent review before anything public, and reviewers who judge the real result.
+
+## Certainty gate
+
+An agent reports something as done only with evidence for each claim: the command it ran and its result. Eight weak
+spots found in real agents' work are checked before every report: device tests (a test that never ran is "not run",
+never "passing"), warnings (proven by a non-quiet build that really recompiled, plus lint), user data (every storage
+path tried against a damaged file, a newer format, restoring twice, restoring on a new phone after deletions and a
+crash mid-write), real use (hardware and background features run the way a user runs them; motion nobody watched is
+"not watched"), the owner's words (built as meant in daily life, naming the reading chosen when there are two),
+generated content (a separate native-level review), crashes (crash records read after every install on a real device
+plus a scripted stress pass; any crash blocks "done"), and shared machines (atomic locks, installs only to the locked
+device by serial). The related delivery rules are in sections 5 and 6: build what was approved (the approved draft is
+the model, compared side by side), no regressions (a whole-app tour before every install), a red test never rolls the
+app back (decide which side is out of date; only a proven bug changes app code), delivery paths checked where they
+are set (reminders and alarms check every switch that can silence them), and user data survives every exit.
+
+## Security as a red team
+
+`security-auditor` is a writer, not only a reviewer: it attacks the project's own app and services (on an emulator, a
+local or test backend, your own cloud project; never third-party systems, production user data or your phone), proves
+each weakness with a reproducible attack, fixes the root cause, keeps the attack as a regression test and re-runs it.
+Every fix it writes gets an independent `code-reviewer` pass through `project-lead` before it ships.
+
+## Skills and plugins
+
+Skills and plugins are methods; `CLAUDE.md` is the law. Section 4 has a compatibility map: a skill step that would
+dispatch a generic agent uses the matching roster agent instead; any step that commits, pushes or opens a PR stops at
+your approval gate; "delete the code" steps set the code aside instead; skills that send code or data to outside
+services run only after your yes. The roster stays at 26 agents.
 
 ## Devices
 
@@ -71,8 +112,12 @@ prevents it, and records one line in `~/.claude/lessons.md` (see `lessons.md` in
 
 ## Models and effort
 
-Set per agent in its frontmatter. `CLAUDE.md` additionally tells Claude to pick high effort for normal work and extra
-high for hard parts.
+Set per agent in its frontmatter. Tiers: `inherit` (the session's model) for code that ships, `code-reviewer`,
+`legal-ip-advisor`, `devops-engineer`, `project-lead` and the designers (`ui-ux-architect`, `visual-designer`); `fable`
+for `security-auditor` (the red team); `sonnet` for tests, assets, copy, docs, QA, performance, store, market and the
+other bench writers; `haiku` for the git summary. The roster is 1 lead, 11 core writers, 9 core reviewers and 5 bench
+writers. `CLAUDE.md` additionally tells Claude to pick high effort for normal work and extra high for hard parts. If
+your Claude Code has no model called `fable`, set `security-auditor` to `inherit`.
 
 ## Settings watch
 

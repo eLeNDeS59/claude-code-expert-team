@@ -1,5 +1,39 @@
 # Changelog
 
+## 1.2.0 - 2026-12-06
+
+- `CLAUDE.md` section 1: new **Plain Words, No Code** rule (questions and reports describe what the owner sees or
+  loses, never code or file names; delete it if you read code).
+- `CLAUDE.md` section 2: **Deletions Decided by the Lead** replaces the blanket approval rule (agents list, the lead
+  decides, the owner gets one plain line, every removal stays recoverable from git, the owner's stored data is never
+  deleted without an explicit yes; the stricter wording is kept as an alternative). New **Post-Quantum Encryption by
+  Default** (hybrid ML-KEM X25519 + ML-KEM-768 for key exchange, AES-256-GCM or ChaCha20-Poly1305 for data, platform
+  keystore for on-device data, vetted libraries only, migration tested on a copy).
+- `CLAUDE.md` section 4: new **Installed Skills & Plugins compatibility map** (skills are methods, the file is the
+  law: roster agents replace generic ones, git steps stop at the approval gate, TDD "delete" means set aside, outside
+  services only after a yes, hooks never weakened, learned patterns only become rules through the Lessons Loop).
+- `CLAUDE.md` section 4: roster counts now 1 lead, 11 core writers, 9 core reviewers, 5 bench writers.
+  `security-auditor` is a writer and a red team on the `fable` model tier, and its fixes get an independent
+  `code-reviewer` pass; `ui-ux-architect` and `visual-designer` moved to the inherited model.
+- `CLAUDE.md` section 4: stricter **locks** (shared lock folder named in the project's `CLAUDE.md`, device locks named
+  by the exact serial, atomic creation, delete only your own lock, never wipe an emulator you did not start, only the
+  lead installs on the owner's own phone and only a complete current build, builds stay compiling).
+- `CLAUDE.md` Working Discipline: new **App memory decided by Claude**, **No bad work, no slowness, no wasted quota**
+  (reading, reuse, testing, waiting, parallel work, briefs and rounds, **agent memory**, measuring) and the
+  **Certainty gate** (evidence per claim; device tests, warnings, user data, real use, the owner's words, generated
+  content, crashes, shared machines).
+- `CLAUDE.md` section 5: new **Top Tier, Every Time**, **Delivery paths checked where they are set**, **User data
+  survives every exit** and **A red test never rolls the app back**.
+- `CLAUDE.md` section 6: new **Build what was approved**, **Real use on the real device** and **No regressions**
+  (whole-app tour before every install); finish order updated.
+- `CLAUDE.md` section 7: the settings watch now also says plugin hooks are never disabled, bypassed or weakened.
+- All 26 agents: a "Before you report" line (apply the Working Discipline and the five-layer verification to your own
+  result; say what you checked and what you could not). `security-auditor` gains Edit/Write, the red-team brief and a
+  post-quantum check.
+- README, README.tr, `docs/how-it-works` and `docs/customize` (English and Turkish) updated: model tiers, certainty
+  gate, red-team agent, personal-preference rules.
+- `settings.example.json` unchanged (the permission set already covers the safety patterns in use).
+
 ## 1.1.2 - 2026-11-29
 
 - `CLAUDE.md` restructured into 7 sections: identity and communication; guardrails, security, legal and licences;

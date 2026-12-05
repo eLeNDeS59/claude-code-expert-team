@@ -19,14 +19,20 @@ bir geliştiricinin kendi günlük işi için yazıldı ve olduğu gibi paylaş�
 ## Öne çıkanlar
 
 - **Uzman brifi:** gündelik sözlerin, hiçbir ajan başlamadan önce uzman brifine çevrilir (`CLAUDE.md` bölüm 3, adım 1).
-- **Çalışma disiplini (Working Discipline):** `CLAUDE.md` bölüm 4'teki, her ajanın uyduğu ortak blok (ajanlar `CLAUDE.md` dosyasını kendiliğinden yüklediği için ajan dosyaları kısa kalır): brifi geliştir, yolda bulduğunu düzelt, zaman sınırı ve dürüst durum, kapsamda kal, tutarlılık, sınırını bil, önce kaynak, projeye göre ölçülen derleme belleği.
+- **Çalışma disiplini (Working Discipline):** `CLAUDE.md` bölüm 4'teki, her ajanın uyduğu ortak blok (ajanlar `CLAUDE.md` dosyasını kendiliğinden yüklediği için ajan dosyaları kısa kalır): brifi geliştir, yolda bulduğunu düzelt, zaman sınırı ve dürüst durum, kapsamda kal, tutarlılık, sınırını bil, önce kaynak, uygulama belleğine Claude'un karar vermesi, kötü iş ve boşa giden kota olmaması, ajan belleği, projeye göre ölçülen derleme belleği.
+- **Kesinlik kapısı:** ajan bir işi ancak her iddia için kanıtla (çalıştırdığı komut ve sonucu) "bitti" diye bildirir. Bilinen sekiz zayıf nokta her rapordan önce kontrol edilir: cihaz testleri (hiç koşmayan test "koşmadı" diye bildirilir), uyarılar (gerçek, sessiz olmayan bir derleme ve lint ile kanıtlanır), kullanıcı verisi (bozuk dosya, daha yeni biçim, çift geri yükleme, yazarken çökme), gerçek cihazda gerçek kullanım, sahibin sözleri (kastedildiği gibi yapılır, seçilen okuma söylenir), üretilmiş içerik (ayrı, ana dili düzeyinde inceleme), çökmeler (her kurulumdan sonra çökme kayıtları okunur ve betikli bir stres turu yapılır; her çökme "bitti"yi engeller) ve ortak makineler (atomik kilitler, kurulum yalnız kilitlenen cihaza).
+- **Kırmızı takım güvenlik ajanı:** `security-auditor` kendi uygulamana ve servislerine saldırır (asla üçüncü kişilerin sistemlerine, gerçek verilere ya da telefonuna değil), her zayıflığı tekrarlanabilir bir saldırıyla kanıtlar, kök nedeni düzeltir, saldırıyı regresyon testi olarak saklar; düzeltmeleri bağımsız bir `code-reviewer` incelemesinden geçer. Kendi model katmanında (`fable`) çalışır; bu katman varsayılan modelden daha pahalıdır.
+- **Varsayılan olarak kuantum sonrası şifreleme:** kullanıcı verisini koruyan anahtar değişimleri hibrit ML-KEM (X25519 + ML-KEM-768) kullanır; verinin kendisi AES-256-GCM ya da ChaCha20-Poly1305; cihazdaki veri platform anahtar deposundaki anahtarla.
+- **Silmeye lider karar verir:** hiçbir ajan kendi başına bir şey silmez; `project-lead` karar verir ve neyin gideceğini sana tek sade satırda söyler. Senin kendi sakladığın veri açık "evet"in olmadan asla silinmez. Diğer teslim kuralları: onaylananı yap, kurulumdan önce gerileme yok, kırmızı test uygulamayı geri götürmez, teslim yolları (hatırlatıcı, alarm) kurulduğu yerde denetlenir, kullanıcı verisi her çıkışta korunur, gerçek cihazda gerçek kullanım.
+- **Sade sözler, kod yok:** sana yöneltilen soru ve raporlar ne göreceğini ya da neyi kaybedeceğini anlatır; kod ya da dosya adı göstermez (kod okuyorsan bu kuralı sil).
+- **Beceri ve eklenti uyumluluk haritası:** kurulu beceriler ve eklentiler yöntemdir, yasa `CLAUDE.md`'dir: genel ajanlar kadro ajanlarıyla değiştirilir, git adımları senin kapında durur, silme adımları yalnız aday listeler.
 - **Beş katmanlı teslim öncesi doğrulama:** gerçek bir şeyi modelleyen her iş, sen görmeden önce beş kontrolden geçer: önce gerçek hayat kuralları, ölçülebilen kuralların otomatik kontrole dönüşmesi, gerçek sonucun titiz bir eleştirmen gözüyle gözden geçirilmesi, onu kullanacak kişi gibi baştan sona yaşanması (işi baştan sona yap, bir hata yapıp düzelt, ekranı tek elle kullan) ve tek bir uzmanın ötesine geçilmesi (aynı anda birkaç uzman gözü, örnek yerine her durum, her sayının iki yoldan hesabı, bilerek bozmaya çalışma).
 - **Kural defteri:** her gerçek dünya kuralı (yasa maddesi, oran, formül, güvenlik ölçüsü) bölümün kural defterine (`docs/rules/<bölüm>.md`) resmî kaynağı, koddaki yeri ve onu kanıtlayan testle yazılır; yıllık değerler her 1 Ocak'ta yeniden kontrol edilir, asla tahmin edilmez.
 - **Ders döngüsü (Lessons Loop):** bir ajanın hatası ortaya çıkınca lider onu onarır, tekrarını önleyen en dar kuralı ekler, mümkünse otomatik koruma (test, lint ya da izin kuralı, hook) ekler ve `~/.claude/lessons.md` dosyasına tek satır yazar (depodaki `lessons.md` boş şablondur).
 - **Yayından önce bağımsız inceleme:** depolar, sürümler, mağaza sayfaları, siteler ve e-posta taslakları, onları yazmamış bir ajanın gözünden geçer; ajana "burada kişisel, özel ya da başka bir projeden alınmış bir şey var mı?" diye açıkça sorulur.
 - **Önce resim, sonra test:** görünen her değişiklik önce bir kez çizilip sana gösterilir; uzun testler ancak senin onayından sonra başlar.
 - **Kırmızı ve sarıyı hemen düzelt:** iş ancak sıfır lint hatası, sıfır uyarı ve dokunulan her testin yeşil olmasıyla biter; "sonra bakarız" yok.
-- **Onay kapıları:** `git commit`, `git push`, dal ya da PR, e-posta, çalışan kodu silme, mağazaya yükleme ya da ödemeyle ilgili adım senin açık onayın olmadan yapılmaz.
+- **Onay kapıları:** `git commit`, `git push`, dal ya da PR, e-posta, mağazaya yükleme ya da ödemeyle ilgili adım senin açık onayın olmadan yapılmaz; çalışan kodu hiçbir ajan kendi başına silmez.
 - **Lisans güvenli açık kaynak araştırması:** her yeni özellik GitHub aramasıyla başlar; kod yalnız MIT, Apache-2.0, BSD ya da ISC altında ve atıfla alınır; GPL, AGPL, NC ve belirsiz projeler yalnız fikir için okunur.
 - **Hukuk uyum modülü:** `legal-ip-advisor`'ın özellikleri karşı denetlediği örnek bir modül (Türkiye + AB); ajanlar seni avukata göndermek yerine resmî kaynaklardan karar verir ve en temkinli seçeneği uygular. Kendi ülkenin modülünü koy.
 - **Ortak cihaz ve derleme kilidi, derleme belleği:** birden çok ajan aynı telefonu, emülatörü ya da proje derlemesini kullanabilecekse, bir kilit dosyası sıra beklemelerini sağlar; paralel ajanlar birbirinin derlemesini çökertmez. Derleyici belleği yetmezse ajanlar yeniden denemek yerine projenin derleme ayarlarında bellek sınırını makineye göre yükseltir.
@@ -80,9 +86,9 @@ kabuk, **Web** = WebFetch (ayrıca WebSearch varsa belirtilmiş), **Docs** = con
 | `docs-writer` | README, CHANGELOG, devir notları, mağaza ve gizlilik metni taslakları | Çekirdek yazar | sonnet | - | RW, Web |
 | `devops-engineer` | Derleme, CI/CD, imzalama, mağaza paketleme, boyut bütçesi | Çekirdek yazar | inherit | - | RW, Bash, Web, Docs |
 | `code-reviewer` | Ölü kod, sıfır uyarı, kök neden düzeltmesi, değişiklik denetimi | Çekirdek inceleyen | inherit | - | RO, Bash, Web, Docs |
-| `security-auditor` | Web/PHP ve mobil güvenlik, gizlilik hukuku uyumu, gizli anahtarlar | Çekirdek inceleyen | inherit | - | RO, Bash, Web (+WebSearch), Docs |
+| `security-auditor` | Kırmızı takım: kendi uygulamana ve servislerine saldırır, sonra düzeltir ve yeniden dener; web/PHP ve mobil güvenlik, gizlilik hukuku uyumu, gizli anahtarlar | Çekirdek yazar | fable | - | RW, Bash, Web (+WebSearch), Docs |
 | `qa-accessibility-lead` | Otomatik testler, ISO/IEC 25010, WCAG, çevrimdışı ve hata dayanıklılığı | Çekirdek inceleyen | sonnet | medium | RO, Bash, Web, Docs |
-| `ui-ux-architect` | Koddan önce tel çerçeveler (ASCII, Mermaid, SVG); arayüz tasarımı | Çekirdek inceleyen | sonnet | medium | RO, Web, Docs |
+| `ui-ux-architect` | Koddan önce tel çerçeveler (ASCII, Mermaid, SVG); arayüz tasarımı | Çekirdek inceleyen | inherit | - | RO, Web, Docs |
 | `legal-ip-advisor` | Telif, marka, lisans ve gizlilik hukuku riskleri | Çekirdek inceleyen | inherit | - | RO, Web (+WebSearch), Docs |
 | `performance-optimizer` | Paket boyutu, Lighthouse, bellek ve kare hızı | Çekirdek inceleyen | sonnet | medium | RO, Bash, Web, Docs |
 | `mobile-store-specialist` | Android/iOS eşitliği, mağaza uyumu, yaş dereceleri | Çekirdek inceleyen | sonnet | medium | RO, Bash, Web (+WebSearch), Docs |
@@ -92,11 +98,13 @@ kabuk, **Web** = WebFetch (ayrıca WebSearch varsa belirtilmiş), **Docs** = con
 | `content-writer` | Blog, sosyal medya, e-posta ve YouTube metinleri | Yedek yazar | sonnet | - | RW, Web (+WebSearch) |
 | `video-producer` | Video/ses hatları, altyazı, YouTube API otomasyonu | Yedek yazar | sonnet | - | RW, Bash, Web (+WebSearch), Docs |
 | `game-developer` | Özgün oyunlar (Godot, Unity, web), testleriyle | Yedek yazar | inherit | - | RW, Bash, Web (+WebSearch), Docs |
-| `visual-designer` | Özgün SVG simgeler, logolar, tasarım belirteçleri, küçük resim şablonları | Yedek yazar | sonnet | - | RW, Bash, Web |
+| `visual-designer` | Özgün SVG simgeler, logolar, tasarım belirteçleri, küçük resim şablonları | Yedek yazar | inherit | - | RW, Bash, Web |
 | `data-analyst` | SQL, tablolar, panolar, gizlilik güvenli analitik | Yedek yazar | sonnet | - | RW, Bash, Web, Docs |
 
-Her yazarın en az bir inceleyeni vardır; proje türüne göre eşleşme `CLAUDE.md` bölüm 4'teki tablodadır. Yedek yazarlar
-yalnız proje gerektirdiğinde çağrılır. Aynı anda en fazla 21 ajan çalışır.
+Kadro 1 lider, 11 çekirdek yazar, 9 çekirdek inceleyen ve 5 yedek yazardır. Her yazarın en az bir inceleyeni vardır
+(`security-auditor` kendi düzeltmelerini yazar, bağımsız bir `code-reviewer` onları kontrol eder); proje türüne göre
+eşleşme `CLAUDE.md` bölüm 4'teki tablodadır. Yedek yazarlar yalnız proje gerektirdiğinde çağrılır. Aynı anda en fazla
+21 ajan çalışır.
 
 ## "Sahip" kim?
 
@@ -198,10 +206,6 @@ Bu kurallar bir güvenlik ağıdır; `CLAUDE.md` içindeki onay kapılarının y
 [docs/customize.tr.md](docs/customize.tr.md). Proje olduğu gibi yayımlanır: issue, tartışma ya da pull request
 kabul edilmez, bkz. [CONTRIBUTING.md](CONTRIBUTING.md).
 
-> This project is published as-is. Issues, discussions and pull requests are not accepted; the maintainer updates it on
-> their own schedule.
-> (Türkçesi: Proje olduğu gibi yayımlanır; issue, tartışma ve pull request kabul edilmez; bakımcı kendi takvimine göre günceller.)
-
 ## Sık sorulanlar
 
 **Neden bu kadar çok onay kapısı var?** Ajanlar hızlı çalışır ve dakikalar içinde çok şey değiştirebilir. Commit, push,
@@ -209,9 +213,10 @@ silme, e-posta ve yükleme geri alması zor ya da imkânsız işlerdir; her biri
 rutin işler (okuma, test, yerel düzenleme) beklemez.
 
 **Model ve efor nasıl seçiliyor?** Her ajanın başlık bölümünde (`model:` ve bazılarında `effort:`): yayına giden kod,
-güvenlik ve hukuk oturumun modelini (`inherit`), test, varlık, metin, belge, UX, kalite, performans, mağaza ve pazar
-işleri `sonnet`'i, git özeti `haiku`'yu kullanır. Ayrıca `CLAUDE.md`, Claude'a normal işte yüksek, zor kısımlarda
-ekstra yüksek eforu sana sormadan seçmesini söyler.
+hukuk, imzalama ve tasarımcılar (`ui-ux-architect`, `visual-designer`) oturumun modelini (`inherit`), `security-auditor`
+(kırmızı takım) `fable`'ı, test, varlık, metin, belge, kalite, performans, mağaza ve pazar işleri `sonnet`'i, git özeti
+`haiku`'yu kullanır. Claude Code'unda `fable` adlı bir model yoksa o tek satırı `inherit` yap. Ayrıca `CLAUDE.md`,
+Claude'a normal işte yüksek, zor kısımlarda ekstra yüksek eforu sana sormadan seçmesini söyler.
 
 **Değiştirebilir miyim?** İndirdiğin kopyayı kendi kullanımın için istediğin gibi uyarlayabilirsin (sahip profili
 dahil); değiştirilmiş sürümü yayımlayamazsın (CC BY-ND 4.0). GitHub'daki asıl depo yalnız bakımcı tarafından
@@ -232,3 +237,5 @@ tek satırda bildirir. Kurmadan önce `CLAUDE.md` dosyasını oku.
 
 [Creative Commons Atıf-Türetilemez 4.0 Uluslararası (CC BY-ND 4.0)](LICENSE) ile lisanslıdır. Atıf yaparak, ticari
 amaçla da paylaşabilirsin; değiştirilmiş sürümünü yayımlayamazsın.
+
+Hukuki tavsiye değildir: hukuk modülü bir örnektir, uyum sorumluluğu sende kalır.
