@@ -1,5 +1,5 @@
 About (one line, max 350 characters):
-Turn plain-language requests into expert-quality work: a global CLAUDE.md constitution and a 26-agent team (lead, writers, reviewers) for Claude Code, with expert briefs, approval gates, real-life checks and licence-safe research. Docs in English and Turkish.
+Turn plain-language requests into expert-quality work: a global CLAUDE.md constitution with rule files, a 26-agent team (lead, writers, reviewers) and four automatic guards for Claude Code, with expert briefs, approval gates, real-life checks and licence-safe research. Docs in English and Turkish.
 
 Topics (8):
 claude-code

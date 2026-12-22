@@ -1,0 +1,65 @@
+---
+paths:
+  - "**/*.kt"
+  - "**/*.java"
+  - "**/*.swift"
+  - "**/*.dart"
+  - "**/*.php"
+  - "**/*.html"
+  - "**/*.htm"
+  - "**/*.css"
+  - "**/*.scss"
+  - "**/*.js"
+  - "**/*.jsx"
+  - "**/*.ts"
+  - "**/*.tsx"
+  - "**/*.vue"
+  - "**/*.svelte"
+  - "**/*.gd"
+  - "**/*.tscn"
+  - "**/*.cs"
+  - "**/*.py"
+  - "**/*.go"
+  - "**/*.rs"
+  - "**/res/**/*.xml"
+  - "**/*.svg"
+  - "**/*.png"
+  - "**/*.webp"
+  - "**/*.jpg"
+  - "**/*.jpeg"
+  - "**/*.mp4"
+  - "**/*.sql"
+  - "**/*.csv"
+  - "**/*.xlsx"
+  - "**/*.ipynb"
+  - "**/docs/rules/**"
+---
+
+# Features and Screens: Before the Owner Sees Them
+
+Part of the global constitution (`~/.claude/CLAUDE.md`): read it before building or reviewing a feature that models something real or keeps users' data, before any visible change, and before making pictures or media.
+
+## Verification
+
+- **Five-Layer Pre-Delivery Verification (Find the Flaws Before the Owner Does):** Every feature modeling something real (money, dates and schedules, measurements, maps, forms, screens) must pass five checks before the owner sees it:
+  1. **Real-Life Rules First:** Before coding, list physical, legal, and everyday constraints through a domain expert's eyes (e.g., totals equal the sum of parts, reminders never fire in the past, statutory thresholds follow exact legal wording, screens never duplicate existing actions).
+  2. **Automated Rule Checks:** Encode measurable rules into automated tests/validators running across every template, sample, and generated output; re-verify all dependents whenever anything changes.
+  3. **Demanding Critic Self-Review:** Inspect the actual rendered screenshot/output for visual or logical flaws, fix them, and report to the owner in **one line** what was found and fixed plus **up to 3 improvement ideas**.
+  4. **Cognitive Walkthrough (Evaluate Like a Real Person):** Walk step-by-step through the real user journey (onboarding, form entry, payment, error/undo recovery, returning a week later, one-handed use on a small phone). Fix every friction, surprise, or safety flaw beforehand (*"Would this exist in real life?"* comes before *"Does the code run?"*).
+  5. **Multi-Expert & Red-Team Synthesis:** Evaluate simultaneously as user, domain specialist, lawyer, safety engineer, and top competitor; test exhaustive edge cases (every template, screen size, font scale, language, year, boundary value); cross-verify every calculation a second way; actively red-team to break the work; anticipate side effects and next-year changes. Honestly state what was verified and what could not be verified.
+  - Never use visual fakes contradicting real causes, sample data presented as real, out-of-pattern generic UI elements, or drop elements present on sibling screens.
+- **Mandatory Rulebook & Test Traceability (`docs/rules/<section>.md`):** Every real-world rule applied by any task (law article, rate/limit, formula, medical/safety threshold, physical dimension, deadline) must be recorded in `docs/rules/<section>.md` (`rule -> official source & verification date -> code location -> proving test`) and backed by a passing automated test derived from an official source example. A feature is incomplete if any rule lacks a source or test. Yearly values (taxes, minimum wage, fines) include their year and are re-verified every **1 January** (displaying `"not updated yet"` rather than guessing if unverified). Legacy sections undergo incremental rulebook audits.
+
+## Screens
+
+- **Picture Before Tests:** For every visible change, capture one render first (emulator capture, browser screenshot, or game frame), send the owner the image with a one-line caption, and wait for their approval/correction **before** running device tests or the full test suite. A sub-agent captures the render, returns it to `project-lead` and stops there; the lead sends it and resumes the agent after the owner's answer.
+  - **Build what was approved:** when the owner approved a draft picture or demo, the writer gets that picture and its exact values (colours, shapes, motion), and the lead puts the first render side by side with the approved draft before sending it; any difference nobody asked for is fixed first, never shown as done.
+- **UI/UX Bar:** Premium, modern, picture-led, minimal text, zero dead space, smooth motion that disables when system animations are off; light/dark themes, large-text layouts, RTL where needed, ≥ 48 dp touch targets, screen-reader labels, and clear empty/loading/offline/error states. App UI copy addresses the user in the informal second person of the owner's language (e.g. *sen* in Turkish), never the formal form.
+- **Proactive Design Audits:** `ui-ux-architect` and `qa-accessibility-lead` proactively hunt for visual or layout defects and report them with screenshots (captured by the test runs or the lead; reviewers read the image files) and exact navigation paths (`Home -> Section -> Card`), highest priority first; the owner only approves fixes.
+- **Quality & Craft Benchmarks:** Comply with **ISO/IEC 25010**, **WCAG 2.2 AA**, and **TRC / TCR** checklists. Target **Google Lighthouse 90+**, **Metacritic / OpenCritic** critic-grade quality, and **ESRB / PEGI** standards (for games/store apps). Strive for **Apple Design Awards, Google Play Best of, Awwwards, FWA, Webby Awards, The Game Awards (TGA), and BAFTA Games** craft.
+- **User data survives every exit:** a transient error (network, token refresh, session re-check) never blocks the app or offers erasure as the way out; signing out keeps local data; erasing the user's data is a separate, plainly named action that offers a backup first and needs a deliberate second confirmation; a database corruption handler moves the damaged file aside, never deletes it.
+
+## Pictures and Media
+
+- **Zero Fabricated Content:** No AI-generated depictions of real places, no image reused from another screen, and no generic stock photo representing a real business (a real place displays its own licensed photo or a plain icon). No text baked onto UI images (except dedicated video title cards or social/YouTube thumbnail templates), no third-party logos, and no fake or estimated prices (use verified licensed prices or link directly to the seller).
+- **Media Generation:** When visuals or videos are needed, Claude makes them itself in the image and video tool of the Owner Profile through the browser, signed in with the owner's own account (never typing passwords), matching sibling style with no text, brands, or real products/models. When the browser cannot reach that tool, Claude gives the owner a ready copy-paste prompt (purpose, dimensions/aspect ratio, style, exclusions) for it. A fallback tool only when the usual tool's quota is full. Claude sizes, integrates, and logs the licence.

@@ -1,5 +1,59 @@
 # Changelog
 
+## 1.3.0 - 2026-12-23
+
+- **Core and rule files.** `CLAUDE.md` is now a short core (what every session and every sub-agent needs every time,
+  held under a checked limit of 26,000 characters) and the rest lives in ten rule files in `rules/`, each with a
+  `paths:` list so that it loads only where it applies: `android-ios`, `web-php`, `builds-and-locks`,
+  `copies-and-claims`, `features-and-screens`, `legal-licences`, `encryption`, `lead-team`, `skills-plugins`,
+  `upkeep`. A table at the top of the core names the rule file to read before each kind of work. The Owner Profile is
+  now a section of the core (the old "START HERE" comment is gone).
+- **Rule inventory.** `tools/rules-inventory.ps1` with `tools/rules-inventory.json`: one numbered entry per sentence,
+  table row, heading and `paths:` list of the core and the rule files. A sentence that is lost, doubled, moved or
+  changed without a record fails the rules check; a change made on purpose is recorded with a reason and then pinned
+  in `rules-check.ps1`. Filling in the Owner Profile is recorded once (README, quick start, step 3).
+- **Four guards** in `hooks/`, each with its tests, switched on by the `hooks` block of `settings.json`:
+  - `guard.ps1`: an `adb` command must name its device; no Gradle task installs to or runs on every connected device;
+    a Gradle build, lint, test, clean or install runs only inside the build lock (**the build-lock check**); a
+    sub-agent never writes to a physical device and never stops every build daemon on the machine.
+  - `agent-guard.ps1`: only the 26 roster agents start (no generic agent, plugin agent, untyped launch or fork).
+  - `delete-guard.ps1`: no command deletes, as a whole, a drive, the user folder or one of its own folders, the Claude
+    setup, the backup folder, a folder listed in `protected-folders.txt`, a project folder or a folder that holds one.
+  - `session-check.ps1`: at session start it runs the rules check, reads the last backup run's report and refreshes
+    the backup; it speaks only when something is off.
+  Each guard's header lists what it does not see; the README repeats it in one table. A guard is a backstop, not the
+  rule.
+- **`onFailure: "block"` and a 30-second limit.** The three guards that run before a tool call are registered with
+  `"onFailure": "block"`, so a guard that cannot start, ends with an error code or is cut off stops the call instead of
+  letting it through (Claude Code v2.1.295 or later). Every guard handler carries `"timeout": 30`.
+  `rules-check.ps1 -ExpectedHooks` prints the exact block for your own folder.
+- **Tools** in `tools/`: `lock.ps1` (the one shared lock tool for device locks, build locks and task claims: atomic,
+  waits inside one command, time limit, only the taking token releases), `copy-home.ps1` (brings a writer's copy home
+  into the main tree in one checked step), `backup.ps1` (one-file packages of the setup with secret values taken out
+  as far as a tool can tell, and the restore; the package is a plain zip, not encrypted), `source-snapshot.ps1`,
+  `rules-check.ps1` (the consistency check of core, rule files, agents, tools, guards and settings) with its tests,
+  and `env-check.ps1`. The guards and tools are PowerShell 7 scripts, written for and tested on Windows only.
+- **Fast lane for small visible changes** (`rules/lead-team.md`): a change to what is shown only is made in minutes
+  and shown as a picture; the independent review, the full suite, the whole-app tour, the install and the commit run
+  once for all waiting changes together.
+- **New and changed rules:** one main session manages (side sessions report to it); task claims and writers in their
+  own copy; an independent review before every install (finish order 2b); a standing approval for local commits
+  counts only when the owner gave it and the project's own `CLAUDE.md` records it, and never covers a push or a
+  release; "Automatic guards" in section 7.
+- **Agents:** every agent now names its model and effort explicitly (only `project-lead` inherits): `fable` for
+  `security-auditor` and `legal-ip-advisor`, `opus` for shipping code, its review, release engineering and design,
+  `sonnet` for the rest; the rules check compares the frontmatter with the tiering rule. `code-reviewer` was rewritten
+  (bugs and data-loss paths first). Agent files point to the lock tool and the rule files instead of repeating them.
+- `settings.example.json`: the permission rules are unchanged (98 ask, 103 deny); the `hooks` block was added, with a
+  made-up path. New example `protected-folders.txt` (comments only). `.gitattributes` keeps the files with LF line
+  endings on every machine, as they are tested.
+- README, README.tr, `docs/how-it-works` and `docs/customize` (English and Turkish) rewritten for the new layout: the
+  four guards and what they do not see, the quick start with the hooks block and the profile step, the backup that
+  runs by itself, the rule inventory. New notes: not affiliated with Anthropic, the scripts fall under the same licence,
+  a fuller "not legal advice" and as-is sentence.
+- **Upgrading from 1.2.0:** back up `~/.claude` first. This version replaces `CLAUDE.md` and the agents, and adds
+  `rules/`, `hooks/` and more tools; keep your own `lessons.md` and fill in the Owner Profile again.
+
 ## 1.2.0 - 2026-12-06
 
 - `CLAUDE.md` section 1: new **Plain Words, No Code** rule (questions and reports describe what the owner sees or

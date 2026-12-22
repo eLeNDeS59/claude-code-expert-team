@@ -1,0 +1,7 @@
+# Folders (or single files) the delete guard protects in addition to what it finds by itself.
+# One full path per line. A line that starts with # is a comment.
+# Protected: the folder itself, the folder that holds it, and two levels below it; a single file listed here is
+# protected too, also against a pattern that would take it (*.txt).
+# Examples (remove the # and write your own path):
+# D:\Archive
+# D:\Archive\important-note.txt

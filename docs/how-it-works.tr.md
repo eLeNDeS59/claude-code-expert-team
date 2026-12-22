@@ -4,124 +4,238 @@
 
 ## Parçalar
 
-- **`CLAUDE.md`** `~/.claude/CLAUDE.md` içine gider. Claude'un her projede okuduğu anayasadır: güvenlik sınırları, iş
-  akışı, ekip kuralları, kalite ve tasarım çıtası. Bir proje kendi `CLAUDE.md` dosyasını ekleyebilir; ikisi ayrıştığında
-  daha sıkı kural geçerlidir.
+- **`CLAUDE.md`** `~/.claude/CLAUDE.md` içine gider. Anayasanın çekirdeğidir, Claude'un her projede okuduğu kısım:
+  sahip profili (Owner Profile), güvenlik sınırları, iş akışı, ekip kuralları, bitirme sırası ve ayar izleme. Bilerek
+  kısa tutulur (kural denetimi onu 26.000 karakterin altında tutar), çünkü her oturum ve her alt ajan her seferinde
+  tamamını yükler. Bir proje kendi `CLAUDE.md` dosyasını ekleyebilir; ikisi ayrıştığında daha sıkı kural geçerlidir.
+- **`rules/*.md`** `~/.claude/rules/` içine gider. Çekirdekle aynı bağlayıcılıkta ama yalnız gerektiği yerde yüklenen
+  on kural dosyası. Her biri bir `paths:` listesiyle başlar; bir oturum çalışma klasöründe ona uyan bir dosyayı
+  okuduğunda ya da düzenlediğinde Claude Code dosyayı kendiliğinden yükler. Çekirdeğin başındaki tablo, her iş türü
+  için, yüklenmediyse önce hangi kural dosyasının okunacağını söyler. Üçü (`lead-team.md`, `skills-plugins.md`,
+  `upkeep.md`) orada "read it" diye işaretlidir: gerektiğinde okunur.
 - **`agents/*.md`** `~/.claude/agents/` içine gider. Her dosyanın başında bir bilgi bloğu (`name`, `description`,
-  `tools`, `model`, bazılarında `effort`) ve o ajanın kısa kuralları vardır. Dosyalar bilerek kısadır: alt ajanlar
+  `tools`, `model`, `effort`) ve o ajanın kısa kuralları vardır. Dosyalar bilerek kısadır: alt ajanlar
   `~/.claude/CLAUDE.md` dosyanı kendiliğinden yükler (Claude Code
   [alt ajanlar belgesi](https://code.claude.com/docs/en/sub-agents)); bu yüzden Çalışma disiplini gibi ortak kurallar
-  `CLAUDE.md` içinde bir kez yazılıdır.
-- **`settings.example.json`** isteğe bağlıdır. Yalnız bir `permissions` bloğu içerir (commit, push, PR ve sürüm
-  yayınında sor; gizli dosyalar, geçmişi silen git komutları ve zorla push yasak) ve kendi `~/.claude/settings.json`
-  dosyana birleştirilir. README'deki "Güvenlik ayarları" bölümüne bak.
-- **`tools/env-check.ps1`** `~/.claude/tools/` içine gider. Bilgisayarı okur, hangi araçların kurulu olduğunu ve
-  eksiklerin resmî kaynaklardan nasıl kurulacağını yazar. Hiçbir şeyi değiştirmez.
+  çekirdekte bir kez yazılıdır.
+- **`hooks/*.ps1`** `~/.claude/hooks/` içine gider. Dört bekçi (üçü araç çağrısından önce, biri oturum başında çalışır)
+  ve test dosyaları. Yalnız `~/.claude/settings.json` onları tam yoluyla adlandırdığında çalışırlar.
+- **`tools/*.ps1`** `~/.claude/tools/` içine gider:
+  - `lock.ps1`: cihaz kilitleri, derleme kilitleri ve iş sahiplenme için tek ortak kilit aracı;
+  - `copy-home.ps1`: bir yazarın kopyasını tek denetimli adımda ana ağaca geri getirir;
+  - `source-snapshot.ps1`: bir test onarım işinden önce uygulama kaynaklarını kaydeder ve işin neyi değiştirdiğini listeler;
+  - `rules-check.ps1`: bütün kurulumun tutarlılık denetimi (`-ExpectedHooks` kanca bloğunu yazdırır);
+  - `rules-inventory.ps1` ve `rules-inventory.json`: her kural cümlesinin numaralı dökümü;
+  - `backup.ps1`: kurulumun paketleri ve geri yükleme;
+  - `env-check.ps1`: bilgisayarı okur, hangi araçların kurulu olduğunu ve eksiklerin nasıl kurulacağını yazar;
+  - `rules-check.tests.ps1` ve `rules-files.tests.ps1`: denetimin kendi testleri.
+- **`settings.example.json`** isteğe bağlı bir `permissions` bloğu (commit, push, PR ve sürüm yayınında sor; gizli
+  dosyalar, geçmişi silen git komutları ve zorla push yasak) ile bekçileri açan `hooks` bloğunu, uydurma bir yolla
+  içerir. README'deki "Hızlı başlangıç" ve "Güvenlik ayarları" bölümlerine bak.
+- **`protected-folders.txt`** `~/.claude/` içine gider. Satır başına bir yol: silme bekçisinin kendi bulduklarına ek
+  olarak koruduğu klasörler (ya da tek dosyalar). Bu depodaki dosyada yalnız açıklama satırları vardır.
+- **`lessons.md`** `~/.claude/` içine gider. Ders başına bir satır; bu depodaki dosya boş şablondur.
+
+Bekçiler ve araçlar PowerShell 7 betikleridir, yalnız Windows için yazıldı ve orada test edildi.
 
 ## Bir işin akışı
 
 1. **Uzman brifi.** `project-lead` senin gündelik sözlerini, alanın en iyi uzmanının yazacağı brife çevirir: amaç,
    adlarıyla standartlar, kabul ölçütleri, uç durumlar, yapılmayacaklar. Büyük işlerde önce senin dilinde iki üç
    satırlık bir "şöyle anladım" özeti gelir.
-2. **İşi boyutlandırma.** Küçük (birkaç dosya): lider yazar, bir inceleyen kontrol eder. Orta: bir yazar, bir ya da iki
-   inceleyen; testler ve inceleme aynı anda, en çok 2 tur. Büyük: araştırma, tel çerçeveli plan, senin onayın, sonra
-   yazar/inceleyen çiftleri, en çok 2 tur. Yalnız engelleyici ya da büyük bulgular yeni tur başlatır.
+2. **İşi boyutlandırma** (`rules/lead-team.md`). Küçük (birkaç dosya): lider yazar, bir inceleyen kontrol eder. Orta:
+   bir yazar, bir ya da iki inceleyen; testler ve inceleme aynı anda, en çok 2 tur. Büyük: araştırma, tel çerçeveli
+   plan, senin onayın, sonra yazar/inceleyen çiftleri, en çok 2 tur. Yalnız engelleyici ya da büyük bulgular yeni tur
+   başlatır.
 3. **Araştırma.** Hukuk ve lisanslar (`legal-ip-advisor`), güvenlik (`security-auditor`), rakipler ve sorunu çözen açık
    kaynak projeler için GitHub araması; kod yalnız serbest lisanslarla yeniden kullanılır.
-4. **Plan ve tel çerçeve.** `ui-ux-architect` çizer (ASCII, Mermaid ya da SVG). Yalnız Orta ve Büyük işler sen
-   onaylamadan kodlanmaz ya da kurulmaz; küçük işler ve hata düzeltmeleri hemen yapılır.
-5. **Yazar ve inceleyen çiftleri.** Her yazar brifle çalışır ve inceleyeniyle bir not dosyası (`docs/notes/<görev>.md`)
-   paylaşır. İki yazar aynı dosyayı aynı anda değiştirmez.
-6. **Beş katmanlı teslim öncesi doğrulama.** Önce gerçek hayat kuralları, ölçülebilen kuralların otomatik kontrole dönüşmesi,
-   gerçek sonucun (ekran görüntüsü, çizim, sayılar) eleştirmen gözüyle gözden geçirilmesi, onu kullanacak kişi gibi
-   baştan sona yaşanması (işi baştan sona yap, bir hata yapıp düzelt, ekranı tek elle kullan) ve tek bir uzmanın ötesine geçilmesi:
-   aynı anda birkaç uzman gözü, örnek yerine her durum, her sayının iki yoldan hesabı, bilerek bozmaya çalışma. Her
-   gerçek dünya kuralının bölümün kural defterinde (`docs/rules/<bölüm>.md`) resmî kaynağı ve testi vardır. Herkese
-   açık her şey (depo, sürüm, mağaza sayfası, site, e-posta taslağı) ayrıca onu yazmamış bir ajana bir kez incelettirilir.
-7. **Testlerden önce resim.** Görünen bir değişiklik bir kez çizilip sana gösterilir; uzun cihaz testleri ve tüm test
-   paketi ancak senin onayından sonra koşar.
-8. **Önce kurulum, sonra git.** Testler yeşil olunca derleme test cihazına kurulur; sonra `git status` ve fark özeti
-   gelir; commit yalnız senin onayınla yapılır. Push ve mağazaya yükleme yalnız sen açıkça söylediğinde.
+4. **Plan ve tel çerçeve.** `ui-ux-architect` çizer (ASCII, Mermaid ya da SVG). Orta ve Büyük işler sen onaylamadan
+   kodlanmaz ve kurulmaz; Küçük işler ve hata düzeltmeleri hemen yapılır.
+5. **Sahiplenme, kopya, yazar ve inceleyen çiftleri** (`rules/copies-and-claims.md`). Bir oturum dosya değiştirmeden
+   önce işi sahiplenir; böylece iki oturum aynı işi yapmaz. Derlemenin derlediği dosyalardaki iş, yazarın projeden
+   aldığı kendi kopyasında yapılır; bitince lider derleme kilidini tutarken `copy-home.ps1` ile eve getirir. Her yazar
+   briften çalışır ve inceleyeniyle bir not dosyası paylaşır. İki yazar aynı dosyayı aynı anda düzenlemez.
+6. **Beş katmanlı teslim öncesi doğrulama** (`rules/features-and-screens.md`). Önce gerçek hayat kuralları, ölçülebilir
+   kuralların otomatik kontrole çevrilmesi, gerçek sonucun (ekran görüntüsü, çizim, sayılar) eleştirmen gözüyle
+   incelenmesi, kullanacak kişi olarak yürüyüş ve tek uzmanın ötesine geçme: birkaç uzman gözü, örnek yerine her durum,
+   her sayının iki kez hesaplanması, bilerek bozma denemesi. Gerçek dünyadaki her kuralın, bölümün kural defterinde
+   (projede `docs/rules/<bölüm>.md`) resmî bir kaynağı ve bir testi vardır.
+7. **Testten önce resim.** Görünür bir değişiklik bir kez çizilir ve sana gösterilir; uzun cihaz testleri ve tüm paket
+   ancak senin onayından sonra çalışır.
+8. **Gerileme yok, bağımsız inceleme, kurulum, sonra git** (`CLAUDE.md` bölüm 6). Cihazına her kurulumdan önce bir
+   emülatörde otomatik bir tüm uygulama turu çalışır ve her ekran son onaylanan resmiyle karşılaştırılır; derlemedeki
+   her iş, onu yazmamış bir ajanın incelemesinden geçmiştir. Sonra lider (asla bir alt ajan değil) uygulama verisini
+   koruyarak test cihazına kurar; ardından `git status` ve diff özeti gelir. Commit yalnız senin onayından sonra ya da
+   kendin verdiğin ve projenin kendi `CLAUDE.md` dosyasına yazılmış kalıcı bir onay altında yapılır. Push ve mağaza
+   yüklemesi her zaman yeni bir onay ister.
+
+## Küçük görünür değişiklikler için hızlı şerit
+
+Yalnız görüneni değiştiren (bir metin, bir renk, bir simge, boşluk, bir öğeyi gizleme ya da kaldırma) ve kayıtlı veriye,
+mantığa, izne, ağa, hesaba ya da ödemeye dokunmayan bir iş, lider tarafından dakikalar içinde yapılır: düzenleme, bir
+derleme, dokunulan testler, sonra sana bir resim. Kendi başına cihazına kurulmaz. Lider onu bekleyenler listesine yazar
+ve telefonu bekleyen kaç değişiklik olduğunu sana tek sade satırda söyler. Ağır adımlar (birleşik değişikliğin tek
+bağımsız incelemesi, tüm test paketi, tüm uygulama turu, tek kurulum, commit) bekleyenlerin hepsi için bir kez çalışır:
+iş gününün sonunda, sen kurulumu istediğinde ve daha büyük bir iş kurulmadan önce. Görünenden fazlasına dokunduğu
+anlaşılan bir değişiklik hızlı şeritten çıkar ve yeniden boyutlandırılır.
+
+## Kural dosyaları ve kural dökümü
+
+Tek kural dosyası, her oturumun tamamının bedelini ödediği bir boyuta büyümüştü. Bölündü: çekirdek herkesin her
+seferinde ihtiyaç duyduğunu tutar, gerisi on kural dosyasındadır. Bölmenin riski, bir kuralın yolda kaybolması,
+çiftlenmesi ya da sessizce değişmesidir. Döküm bu riske yanıttır:
+
+- `tools/rules-inventory.json`, çekirdeğin ve kural dosyalarının her cümlesi, tablo satırı, başlığı ve `paths:` listesi
+  için, durduğu dosya ve altında durduğu satırla birlikte numaralı bir kayıt tutar.
+- `rules-inventory.ps1` (onu `rules-check.ps1` çalıştırır, onu da oturum denetimi her oturum başında çalıştırır), bir
+  cümle artık hiçbir dosyada yoksa, iki kez duruyorsa, başka bir yerde duruyorsa ya da kaydı yoksa başarısız olur.
+- Bilerek yapılan değişiklik bir nedenle kaydedilir: `-Reword <no>`, `-Retire <no>`, `-Move` ya da yeni kural için
+  `-Add`. `-Changes` kaydedilmiş her değişikliği listeler.
+- Mühür: `rules-check.ps1`, kayıt sayısını ve hepsinin özetini taşıyan tek bir satır tutar. Kaydedilmiş her
+  değişiklikten sonra denetim, o satır `-Pin` komutunun yazdırdığıyla değiştirilene kadar başarısız olur. Değişikliği
+  görünür kılan bu ikinci adımdır; elle düzenlenen bir kayıt da mührü bozar.
+
+Owner Profile'ı doldurmanın, hızlı başlangıçtaki bir kerelik kayıt adımını gerektirmesinin nedeni de budur.
+
+## Dört bekçi
+
+Bekçi bir kancadır: Claude Code'un bir araç çağrısından önce (ya da oturum başında) çalıştırdığı ve çağrıyı
+reddedebilen bir betik.
+
+- **`guard.ps1`** (cihaz ve derleme bekçisi, `Bash` ve `PowerShell` araçları için). Cihaz adı vermeyen bir `adb`
+  komutunu (bağlı hangi cihaz varsa ona, kendi telefonuna da ulaşırdı), bağlı her cihaza kuran ya da her cihazda
+  çalışan bir Gradle görevini, komuttan okuyamadığı bir cihazı ve derleme kilidinin dışında derleyen, lint çalıştıran,
+  test eden, temizleyen ya da kuran bir Gradle komutunu reddeder (komut `lock.ps1 -Run ... -Name <proje>-build`
+  çağrısının `-Command` bölümünde durmalıdır). Alt ajan için ayrıca gerçek bir cihazda okumak dışındaki her şeyi ve
+  makinedeki bütün derleme süreçlerini durdurmayı reddeder. Görmediği: betik dosyalarına gizlenmiş komutlar,
+  `python -c`, `flutter`, `react-native`, `fastboot`, kodlanmış PowerShell komutu, betik dosyasından başlatılan derleme,
+  başka derleme araçları ve süzgecinin onu başlattığı sözcüklerden hiçbirini içermeyen komutlar. Yan oturum onun için
+  ana oturumdur.
+- **`agent-guard.ps1`** (kadro bekçisi, `Agent` aracı için). Türü `~/.claude/agents` içindeki ajan dosyalarından biri
+  olmayan başlatmayı reddeder: genel ajan, bir eklentinin ajanı, tür vermeyen başlatma, oturumun çatallanması.
+  Uygulamanın kadroda karşılığı olmayan kendi yardımcıları geçer. Görmediği: bir iş akışı betiğinin ya da kendi
+  ajanında çalışan bir becerinin başlattığı ajanlar.
+- **`delete-guard.ps1`** (silme bekçisi, `Bash` ve `PowerShell` için). Hedefi bütün olarak bir sürücü, kullanıcı
+  klasörün ya da onun kendi klasörlerinden biri, Claude kurulumu, yedek klasörü, `~/.claude/protected-folders.txt`
+  dosyasında yazılı bir klasör ya da dosya, bir proje kökü ya da onun `.git` klasörü ya da içinde proje olan bir
+  klasör olan silme komutunu (`rm`, `Remove-Item` ve kısa adları, `rd`, `del`, `git rm`, `find ... -delete`,
+  `xargs rm` ve daha fazlası) reddeder. Serbest: tek bir dosya, proje içindeki bir klasör (derleme çıktısı, bir modül),
+  daha dar bir desen, geçici klasörün altındaki her şey. Görmediği: bir dosyadan okunan ya da başka bir programın
+  ürettiği hedefler, silme yapan bir betik dosyası, taşıma, klasörünü açıkça yazmayan başka dildeki kod, tek tek
+  silinen çok sayıda dosya. Oturumların çalıştığı projeleri hatırlar (`~/.claude/known-projects.txt`; bekçi kendisi yazar).
+- **`session-check.ps1`** (oturum başında, sürdürmede ve çatallanmada). `rules-check.ps1` denetimini çalıştırır, son
+  yedek çalışmasının bıraktığını okur ve arka planda `backup.ps1 -MakeIfDue` komutunu başlatır. Oturuma yalnız bir şey
+  ters gittiğinde kısa bir not verir; oturumu asla bekletmez ve hiçbir şeyi durdurmaz.
+
+Hata davranışı: araç çağrısından önce çalışan üç bekçi `"onFailure": "block"` ile kayıtlıdır; başlayamayan, hata
+koduyla biten ya da 30 saniyelik sınırında kesilen bir bekçi çağrıyı durdurur (Claude Code v2.1.295 ya da daha
+yenisi; bkz. [kanca belgesi](https://code.claude.com/docs/en/hooks)). Çalışan ama bir çağrıyı okuyamayan bekçi karar
+vermez. Her bekçi yalnız bir süzgece uyan komutlar için başlatılır (kaydındaki `if`); bu, diğer her komutu bekçinin
+başlama süresinden kurtarır. `rules-check.ps1`, `settings.json` dosyanı kendi tuttuğu kayıt tablosuyla karşılaştırır;
+`-ExpectedHooks` o tabloyu yapıştırılacak blok olarak yazdırır. Bekçi kuralın kendisi değil, emniyet payıdır:
+kaçırdığı şey yine yasaktır.
+
+## Kilitler, sahiplenme ve kopyalar
+
+`tools/lock.ps1` tek kilit aracıdır (`rules/builds-and-locks.md`). Kilit, projenin ortak kilit klasöründeki (projenin
+kendi `CLAUDE.md` dosyasında adı yazılı) bir dosyadır: cihaz kilidi tam adb seri numarasıyla, derleme kilidi
+`<proje>-build`, iş sahiplenme `task-<ad>` diye adlandırılır. Tercih edilen biçim kilidi alır, işi çalıştırır ve tek
+adımda bırakır; meşgul bir kilit o tek komutun içinde beklenir; süre sınırında iş ve başlattığı her şey durdurulur;
+bir kilidi yalnız onu alan belirteç bırakır; bayat bir kilidi yalnız lider, tutanın durduğunu doğruladıktan sonra
+temizler. Asla kendi kilit betiğini yazma: aracın başı neyi garanti ettiğini ve nasıl çağrılacağını sayar.
 
 ## Her yerde geçerli güvenlik kuralları
 
-Hiçbir ajan kendi başına bir şey silmez: silmek istediğini listeler, kararı `project-lead` verir ve neyin ekrandan
-gideceğini, nedenini sana tek sade satırda söyler (her silme git'ten geri alınabilir; senin kendi sakladığın veri,
-açık "evet"in olmadan asla silinmez). Kodda gizli anahtar yok, `.env` okunmaz, onaysız commit ya da push yok, metnini
-birebir görmediğin e-posta gönderilmez, yalnız ücretli ticari kullanıma izin veren lisanslar, gerçek yerler için
-uydurma resim yok, tahmini fiyat yok. Kullanıcı verisini koruyan anahtar değişimleri hibrit kuantum sonrası şifreleme
-(X25519 + ML-KEM-768), verinin kendisi AES-256-GCM ya da ChaCha20-Poly1305 kullanır.
+Hiçbir ajan kendi başına bir şey silmez: kaldırmak istediğini listeler, `project-lead` karar verir ve ekrandan neyin
+neden gittiğini sana tek sade satırda söyler (her kaldırma git'ten geri alınabilir kalır; kendi kayıtlı verin açık
+onayın olmadan asla silinmez). Kodda gizli bilgi yok, `.env` okunmaz, onaysız commit ya da push yok, tam metni sen
+görmeden e-posta yok, yalnız ücretli ticari kullanıma izin veren lisanslar, gerçek yerlerin uydurma resmi yok, tahmini
+fiyat yok. Kullanıcı verisini koruyan anahtar değişimleri hibrit kuantum sonrası şifreleme (X25519 + ML-KEM-768),
+verinin kendisi AES-256-GCM ya da ChaCha20-Poly1305 kullanır (`rules/encryption.md`).
 
-## Sade sözler
+## Sade söz
 
-Sana yöneltilen sorular ve raporlar, ne göreceğini ya da neyi kaybedeceğini (bir ekran, bir düğme, bir ileti, verin),
-nedenini ve Claude'un önerisini kod ya da dosya adı olmadan anlatır. Teknik seçimler Claude'a aittir. Kod okuyorsan
-`CLAUDE.md` bölüm 1'deki bu kuralı sil.
+Sana sorulan sorular ve raporlar ne göreceğini ya da ne kaybedeceğini (bir ekran, bir düğme, bir mesaj, verin),
+nedenini ve Claude'un önerisini anlatır; kod ya da dosya adı göstermez. Teknik seçimler Claude'undur. Kod okuyorsan o
+kuralı `CLAUDE.md` bölüm 1'de değiştir (ve değişikliği kural dökümüne kaydet).
 
 ## Çalışma disiplini
 
 Her ajan `CLAUDE.md` bölüm 4'teki aynı bloğa uyar: brifi geliştir, yolda bulduğunu düzelt, zaman sınırı ve dürüst
-durum, kapsamda kal ve yan etki bırakma, tutarlılık, sınırını bil, önce kaynak (tahmin yok), uygulama belleğine Claude'un
-kendisinin karar vermesi (işi sınırla, yığın belleğini sırf artırma), kötü iş, yavaşlık ve boşa giden kota olmaması
-(yalnız gerekeni oku, bağlamı olan ajanı yeniden kullan, yalnız dokunulan testleri koş, tek komut içinde bekle, paralel
-iş, kanıtı taşıyan brifler), ajan belleği (bir ajan, orta büyüklükte bir görev; büyük bir devam işi kısa bir brif ve not
-dosyasıyla yeni bir ajana gider), projeye göre ölçülen derleme belleği, yayından önce bağımsız inceleme ve gerçek sonucu
-yargılayan inceleyenler.
+durum, yan etkisiz biçimde kapsamda kal, tutarlılık, sınırını bil, tahmin etmeden önce kaynak, kötü iş, yavaşlık ve
+boşa giden kota olmasın (yalnız gerekeni oku, bağlamı olan ajanı yeniden kullan, yalnız dokunulan testleri çalıştır,
+tek komutun içinde bekle, paralel çalış, kanıtı taşıyan brifler), herkese açık her şeyden önce bağımsız inceleme ve
+gerçek sonucu değerlendiren inceleyenler. Uygulama belleği ve derleme belleği `rules/builds-and-locks.md` içinde, ajan
+belleği `rules/lead-team.md` içindedir.
 
 ## Kesinlik kapısı
 
-Ajan bir işi ancak her iddia için kanıtla (çalıştırdığı komut ve sonucu) "bitti" diye bildirir. Gerçek ajanların
-işinde bulunan sekiz zayıf nokta her rapordan önce kontrol edilir: cihaz testleri (hiç koşmayan test "koşmadı" diye
-bildirilir, asla "geçti" diye değil), uyarılar (gerçekten yeniden derleyen sessiz olmayan bir derleme ve lint ile
-kanıtlanır), kullanıcı verisi (her saklama yolu bozuk dosya, daha yeni biçim, iki kez geri yükleme, silmelerden sonra
-yeni telefona geri yükleme ve yazarken çökme ile denenir), gerçek kullanım (donanım ve arka plan özellikleri kullanıcının
-kullandığı gibi çalıştırılır; kimsenin izlemediği hareket "izlenmedi" diye bildirilir), sahibin sözleri (günlük hayatta
-kastedildiği gibi yapılır, iki okuma varsa seçilen okuma söylenir), üretilmiş içerik (ayrı, ana dili düzeyinde bir
-inceleme), çökmeler (gerçek cihaza her kurulumdan sonra çökme kayıtları okunur ve betikli bir stres turu yapılır; her
-çökme "bitti"yi engeller) ve ortak makineler (atomik kilitler, kurulum yalnız kilitlenen cihaza ve seri numarasıyla).
-İlgili teslim kuralları 5. ve 6. bölümdedir: onaylananı yap (onaylı taslak modeldir, yan yana karşılaştırılır), gerileme
-yok (her kurulumdan önce tüm uygulamayı gezen tur), kırmızı test uygulamayı geri götürmez (hangi tarafın eskidiğine
-karar ver; yalnız kanıtlanmış hata uygulama kodunu değiştirir), teslim yolları kurulduğu yerde denetlenir (hatırlatıcılar
-ve alarmlar onları susturabilecek her anahtarı kontrol eder) ve kullanıcı verisi her çıkışta korunur.
+Bir ajan bir şeyi yalnız her iddia için kanıtla "bitti" diye bildirir: çalıştırdığı komut ve sonucu. Gerçek ajanların
+işinde bulunan zayıf noktalar her rapordan önce kontrol edilir: uyarılar (gerçekten yeniden derleyen, sessiz olmayan
+bir derleme ve lint ile kanıtlanır), kullanıcı verisi (her saklama yolu bozuk dosyaya, daha yeni biçime, iki kez geri
+yüklemeye, silmelerden sonra yeni telefonda geri yüklemeye ve yazma ortasında çökmeye karşı denenir), gerçek kullanım
+(donanım ve arka plan özellikleri kullanıcının çalıştırdığı gibi çalıştırılır; kimsenin izlemediği hareket
+"izlenmedi"dir), sahibin sözleri (günlük hayatta kastedildiği gibi yapılır, iki yorum varsa seçilen söylenir) ve
+üretilmiş içerik (ayrı, ana dili düzeyinde inceleme). Cihaz maddeleri `rules/android-ios.md` içindedir: cihaz testleri
+(hiç çalışmamış test "çalışmadı"dır, asla "geçti" değil), çökmeler (gerçek cihaza her kurulumdan sonra çökme kayıtları
+okunur ve betikli bir zorlama turu yapılır; herhangi bir çökme "bitti"yi engeller), gerçek bir görüntüleyici ve
+paylaşılan makineler (kilitler, yalnız kilitli cihaza seri numarasıyla kurulum). İlgili teslim kuralları: onaylananı
+yap, kullanıcı verisi her çıkıştan sağ çıkar (`rules/features-and-screens.md`), kırmızı test uygulamayı asla geri
+almaz (`rules/builds-and-locks.md`) ve hatırlatma, alarm gibi teslim yolları ayarlandıkları yerde kontrol edilir
+(`rules/android-ios.md`).
 
 ## Kırmızı takım olarak güvenlik
 
-`security-auditor` yalnız inceleyen değil, yazan bir ajandır: projenin kendi uygulamasına ve servislerine saldırır
-(emülatörde, yerel ya da test arka ucunda, senin kendi bulut projende; asla üçüncü kişilerin sistemlerine, gerçek
-kullanıcı verisine ya da telefonuna değil), her zayıflığı tekrarlanabilir bir saldırıyla kanıtlar, kök nedeni düzeltir,
-saldırıyı regresyon testi olarak saklar ve yeniden koşar. Yazdığı her düzeltme yayına girmeden önce `project-lead`
-aracılığıyla bağımsız bir `code-reviewer` incelemesinden geçer.
+`security-auditor` yalnız inceleyen değil, yazardır: projenin kendi uygulamasına ve servislerine saldırır (emülatörde,
+yerel ya da test arka ucunda, kendi bulut projende; asla üçüncü taraf sistemlere, canlı kullanıcı verisine ya da
+telefonuna değil), her zayıflığı yeniden üretilebilir bir saldırıyla kanıtlar, kök nedeni düzeltir, saldırıyı kalıcı
+test olarak saklar ve yeniden çalıştırır. Yazdığı her düzeltme yayına girmeden önce `project-lead` üzerinden bağımsız
+bir `code-reviewer` incelemesinden geçer.
 
 ## Beceriler ve eklentiler
 
-Beceriler ve eklentiler yöntemdir; yasa `CLAUDE.md`'dir. 4. bölümde bir uyumluluk haritası vardır: genel bir ajan
-çağıracak beceri adımı bunun yerine uygun kadro ajanını kullanır; commit, push ya da PR açan her adım senin onay
-kapında durur; "kodu sil" adımları kodu silmez, kenara alır; kodu ya da veriyi dış servislere gönderen beceriler
-yalnız senin "evet"inden sonra çalışır. Kadro 26 ajan olarak kalır.
+Beceriler ve eklentiler yöntemdir; `CLAUDE.md` yasadır. `rules/skills-plugins.md` uyum haritasıdır: genel bir ajan
+gönderecek beceri adımı onun yerine eşleşen kadro ajanını kullanır; commit, push ya da PR açan her adım senin onay
+kapında durur; "kodu sil" adımları kodu kenara koyar; kodu ya da veriyi dış servislere gönderen beceriler yalnız senin
+onayından sonra çalışır. Kadro 26 ajanda kalır.
 
 ## Cihazlar
 
-Ortak bir test cihazını aynı anda tek ajan kullanır (cihaz başına bir kilit dosyası); aynı proje ağacını da aynı anda
-tek ajan derler (derleme kilidi), böylece paralel ajanlar birbirinin derlemesini çökertmez. Cihaz testleri varsayılan olarak
-emülatörde koşar; senin kendi cihazında yalnız projenin `CLAUDE.md` dosyası söylerse ve her zaman veri yedeğinden
-sonra. Projenin `CLAUDE.md` dosyası genel dosyadan ayrışırsa daha sıkı kural geçerlidir.
+Paylaşılan bir test cihazını aynı anda tek ajan kullanır (cihaz başına bir kilit), aynı proje ağacını aynı anda tek
+ajan derler (derleme kilidi); böylece paralel ajanlar birbirinin derlemesini çökertmez. Cihaz testleri varsayılan
+olarak emülatörde çalışır. Kendi cihazına yalnız lider, tam ve incelenmiş bir derlemeyi, uygulama verisinin yedeğini
+aldıktan sonra kurar. Bir projenin `CLAUDE.md` dosyası ile genel dosya ayrıştığında daha sıkı kural geçerlidir.
 
-## Ders döngüsü (Lessons Loop)
+## Ders döngüsü
 
-Bir ajanın hatası ortaya çıktığında `project-lead` onu onarır, tekrarını önleyen en dar kuralı ya da otomatik korumayı
-ekler ve `~/.claude/lessons.md` dosyasına tek satır yazar (biçim için depodaki `lessons.md` dosyasına bak).
+Bir ajanın hatası ortaya çıktığında `project-lead` onu onarır, tekrarını önleyen en dar kuralı ya da otomatik bekçiyi
+ekler (çekirdeğe yalnız herkes her seferinde ihtiyaç duyuyorsa, yoksa eşleşen kural dosyasına ya da ajan dosyasına),
+değişikliği kural dökümüne kaydeder ve `~/.claude/lessons.md` dosyasına bir satır yazar (biçim için depodaki
+`lessons.md` dosyasına bak).
+
+## Yedekleme ve geri yükleme
+
+`tools/backup.ps1`, kurulumun tek dosyalık paketlerini `Belgeler\Claude-Backup` klasöründe oluşturur ve `-Restore` ile
+birini geri koyar. Oturum denetimi bir şey değiştiğinde paketi tazeler. Paket giriş bilgisini, konuşma dökümlerini ve
+gizli bilgi depolarını dışarıda bırakır, ayarlardaki gizli değerleri bir aracın anlayabildiği ölçüde bir işaretle
+değiştirir; düz bir zip'tir, şifreli değildir, bu yüzden bulut klasörüne konmaz. README'deki "Yedek" bölümü ve aracın
+başı neyi vaat edemediğini söyler.
 
 ## Modeller ve efor
 
-Her ajanın bilgi bloğunda ayarlıdır. Katmanlar: `inherit` (oturumun modeli) yayına giden kod, `code-reviewer`,
-`legal-ip-advisor`, `devops-engineer`, `project-lead` ve tasarımcılar (`ui-ux-architect`, `visual-designer`) için;
-`fable` `security-auditor` (kırmızı takım) için; `sonnet` test, varlık, metin, belge, kalite, performans, mağaza, pazar
-ve diğer yedek yazarlar için; `haiku` git özeti için. Kadro 1 lider, 11 çekirdek yazar, 9 çekirdek inceleyen ve 5 yedek
-yazardır. `CLAUDE.md` ayrıca Claude'a normal işte yüksek, zor kısımlarda ekstra yüksek efor seçmesini söyler.
-Claude Code'unda `fable` adlı bir model yoksa `security-auditor` için `inherit` yaz.
+Her ajanın başlık bölümünde açıkça ayarlanır (yalnız `project-lead` oturumun modelini devralır) ve
+`rules/lead-team.md` içindeki kademe kuralında bir kez daha yazılıdır; kural denetimi ikisini karşılaştırır.
+Varsayılanlar: `security-auditor` ve `legal-ip-advisor` için `fable`; yayına giden kod, `code-reviewer`,
+`devops-engineer` ve tasarımcılar (`ui-ux-architect`, `visual-designer`) için `opus`; test, varlık, metin, belge,
+kalite, performans, mağaza, pazar, git kapısı ve diğer yedek yazarlar için `sonnet`. Efor her `fable` ve `opus` ajanı
+ile `test-engineer`, `qa-accessibility-lead`, `mobile-store-specialist` ve `data-analyst` için `high`, diğerleri için
+`medium`dur. Lider yalnız bir aracın kanıtladığı mekanik işte bir kademe düşürür, yanlış olduğunda pahalıya patlayan
+işte yükseltir; bir inceleme, değişikliği yazan ajandan daha zayıf bir modelde çalışmaz. Kadro 1 lider, 11 çekirdek
+yazar, 9 çekirdek inceleyen ve 5 yedek yazardır.
 
 ## Ayar izleme
 
 Oturum başında ve bir araç reddedildiğinde ya da eksik olduğunda Claude, Claude Code ayarlarına bakar ve neyin yanlış
-olduğunu ve neden önemli olduğunu tek satırda söyler. İzin kiplerini, korumalı alanı (sandbox) ya da güven ayarlarını
-kendisi değiştirmez; değiştireceğin yeri adıyla gösterir.
+olduğunu, neden önemli olduğunu tek satırda söyler. İzin kiplerini, sandbox ya da güven ayarlarını kendisi asla
+değiştirmez; nerede değiştireceğini tam olarak söyler. Hiçbir ajan bir bekçiyi kapatmaz, bir bekçiyi ya da kaydını
+düzenlemez.
