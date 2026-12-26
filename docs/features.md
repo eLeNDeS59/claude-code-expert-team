@@ -1,0 +1,107 @@
+# Everything in the box
+
+English | [Türkçe](features.tr.md)
+
+[Back to the front page](../README.md)
+
+**Turn plain requests into expert-quality work: a constitution, a team of 26 agents and four automatic guards for Claude
+Code.**
+
+This repository holds one global `CLAUDE.md` (the core rules Claude follows in every project), 11 rule files that
+load only where they apply (`rules/`), 26 sub-agent definitions (`agents/`), four guard scripts with their tests
+(`hooks/`) and the tools the rules name (`tools/`: a shared lock, a rules check with a rule inventory, a backup, an
+environment check and two helpers).
+
+## Why it exists
+
+You should not need to know a field's vocabulary to get an expert's result. You say "make this screen nicer" or "I
+need the privacy text"; the lead agent turns that into the brief a top specialist would write (standards by name,
+acceptance criteria, edge cases, what not to do), picks writers and reviewers, and checks the real output before you
+ever see it. The rules were written by one developer for their own daily work and are shared as they are.
+
+## New in 1.4.0
+
+- **An honest verdict, no empty praise** (`CLAUDE.md` section 1): when you bring an idea, the lead first understands why
+  you want it, then says whether it is good, middling or poor and why, its biggest risk, and a better way if one exists.
+  If you still choose your way, it does it without arguing again.
+- **A second pair of eyes before you see anything** (`rules/features-and-screens.md`): nothing is put before you as ready
+  (a picture, a screen, a text, a playable build, a "done") until an agent that did not make it has examined the real
+  result. What reaches you says who looked, what was found and fixed, and what nobody checked.
+- **Green is never bought by removing what the app does** (`rules/builds-and-locks.md`): an error, a warning or a red
+  test is repaired at its cause. The fix never deletes, comments out, empties or switches off the feature, text, setting
+  or test the error sits in. If there is no other way, the agent stops and the lead tells you what would go away. A fix
+  is reported with the test counts before and after.
+- **No surprise bill** (`rules/paid-services.md`, the 11th rule file): before a service that can cost money is connected,
+  free plans included, the lead reads the provider's own page that day and tells you the monthly estimate, the most you
+  can lose and what stops working at the limit, and waits for your yes. A budget that only sends an alert is never called
+  a limit. Only you enter payment details, and tests never spend.
+- **Phones, tablets and foldables alike** (`rules/android-ios.md`): every mobile app, game or book is planned for all of
+  them from its first sketch, with a layout made for a wide window, and keeps your place when the device is folded,
+  unfolded or turned.
+- **Finger test** (`rules/android-ios.md`): scripted tests act many times a second and pass where a finger fails. After
+  they are green, the main actions are repeated through the system's own touch path, one at a time at a person's pace,
+  each followed by a screenshot. On your own phone only the lead runs it, and only when the phone lets the PC send
+  touches; otherwise the report says it was not run.
+- **Three review rounds** instead of two (`rules/lead-team.md`): what still stands after them is told to you plainly and
+  never shown as done.
+- **First meeting** (`rules/upkeep.md`): the lead introduces itself at your first session, asks your name and fills in
+  the Owner Profile of your own copy.
+
+## All features
+
+- **Expert brief:** your everyday words become a specialist's brief before any agent starts (`CLAUDE.md` section 3, step 1).
+- **A short core and 11 rule files:** `CLAUDE.md` holds only what every session and every sub-agent needs every time (it has a size limit that is checked). Everything else lives in `rules/` and loads by itself only when a matching file is opened: Android and iOS, web and PHP, builds and locks, copies and claims, features and screens, legal and licences, paid services, encryption, the lead's team rules, skills and plugins, upkeep. A table at the top of the core says which file to read before which work.
+- **Rule inventory:** every sentence, table row and heading of the core and the rule files has a numbered entry. A sentence that is lost, doubled, moved or changed without a record makes the rules check fail at the next session start, so the rules cannot erode unseen.
+- **Four automatic guards** (hooks: three run before a tool call, one at session start): a device and build guard, a roster guard, a delete guard and a session check. They stop what an agent may forget; see [The four guards](guards.md) for what each one stops and what it does **not** see.
+- **Working Discipline:** one shared block in `CLAUDE.md` section 4 that every agent follows (agents load `CLAUDE.md` themselves, so the agent files stay short): better the brief, fix what you find on the way, time limits and honest status, stay in scope, consistency, know your limits, sources first, no bad work or wasted quota.
+- **Certainty gate:** an agent reports "done" only with evidence per claim (the command it ran and its result). Known weak spots are checked before every report: warnings (proven by a real non-quiet build plus lint), fixes (what the fix removed, test counts before and after), user data (damaged file, newer format, double restore, crash mid-write), real use on the real device, the owner's words (built as meant, naming the reading chosen), generated content (separate native-level review), and on a phone or emulator device tests (a test that never ran is "not run"), crashes, a real renderer and shared machines.
+- **One lock tool:** builds, tests and device work run under one shared, tested lock tool (`tools/lock.ps1`), so parallel agents and sessions take turns on a phone, an emulator or a project build instead of crashing each other. A session claims a task before it changes files, and a writer works in its own copy that comes home in one checked step (`tools/copy-home.ps1`).
+- **Fast lane for small visible changes:** a change to what is shown only (a text, a colour, an icon, spacing) is made in minutes, gets one short look by a second agent and is shown to you as a picture; the heavy steps (independent review, full test suite, whole-app tour, install, commit) then run once for all waiting changes together.
+- **Red-team security agent:** `security-auditor` attacks your own app and services (never third-party systems, production data or your phone), proves each weakness with a reproducible attack, fixes the root cause, keeps the attack as a regression test, and its fixes get an independent `code-reviewer` pass.
+- **Post-quantum encryption by default** (`rules/encryption.md`): key exchanges that protect user data use hybrid ML-KEM (X25519 + ML-KEM-768); the data itself AES-256-GCM or ChaCha20-Poly1305; on-device data under a platform-keystore key.
+- **Deletions decided by the lead:** no agent deletes anything on its own; `project-lead` decides and tells you in one plain line what goes away. Your own stored data is never deleted without your explicit yes.
+- **Plain words, no code:** questions and reports to you describe what you would see or lose, never code or file names (change this rule if you read code).
+- **Skills and plugins compatibility map** (`rules/skills-plugins.md`): installed skills and plugins are methods, `CLAUDE.md` is the law: generic agents are replaced by roster agents, git steps stop at your gate, deletion steps only list candidates.
+- **Five-layer pre-delivery verification** (`rules/features-and-screens.md`): everything that models something real passes five checks before you see it: real-life rules first, measurable rules turned into automatic checks, a self-review of the real result like a demanding critic, a walkthrough as the person who will use it, and going beyond one expert (several experts' eyes, every case instead of a sample, every number computed twice, a deliberate attempt to break it).
+- **Rulebook:** each real-world rule (a law article, a rate, a formula, a safety dimension) is written into a per-section rulebook (`docs/rules/<section>.md` in the project) with its official source, the code location and the test that proves it.
+- **Lessons Loop** (`rules/upkeep.md`): when an agent's mistake comes to light, the lead repairs it, adds the narrowest rule that stops it happening again, adds an automatic guard where possible and records one line in `~/.claude/lessons.md` (`lessons.md` in this repository is the empty template).
+- **Independent review before anything public and before every install:** repositories, releases, store listings, websites and e-mail drafts get one pass by an agent that did not write them; so does every task in a build before it is installed on your device.
+- **Picture before tests:** every visible change is rendered once and shown to you first; long tests start only after your OK.
+- **Red and yellow at once:** a task is done only with zero errors, zero warnings and every touched test green; warnings are fixed, never silenced.
+- **Approval gates:** no `git commit`, `git push`, branch or PR, no e-mail, no store upload without your explicit yes. A standing approval for local commits counts only when you gave it yourself and it is written into the project's own `CLAUDE.md`; pushes and publishing always need a fresh yes.
+- **Licence-safe open-source research:** every new feature starts with a GitHub search; code is reused only under MIT, Apache-2.0, BSD or ISC with attribution.
+- **Legal compliance module** (`rules/legal-licences.md`): an example module (Türkiye + EU) that `legal-ip-advisor` checks features against; the agents decide from official sources and pick the most conservative option. Swap in your own country's module.
+- **Backup of the setup:** `tools/backup.ps1` keeps one-file packages of your Claude setup (rules, agents, tools, guards, settings without secret values, lessons, per-project memory) and can put one back after a format. Read [Backup](safety-and-backup.md#backup-what-happens-by-itself) before you switch the session check on.
+- **Settings watch and safety settings example:** at session start Claude checks your Claude Code settings and tells you in one line what is off; `settings.example.json` holds an optional permission set and the hooks block that switches the guards on.
+
+## The full flow
+
+```mermaid
+flowchart TD
+    A[Your request in plain words] --> B[Expert brief by project-lead]
+    B --> C[Research: law, licences, open-source projects, competitors]
+    C --> D[Plan + wireframe]
+    D --> E{Your approval}
+    E -->|yes| F[Writer and reviewer pairs]
+    E -->|changes| D
+    F --> G[Real-life checks and critic self-review]
+    G --> S[Second pair of eyes: an agent that did not make it]
+    S -->|blocker or major finding, at most 3 rounds| F
+    S --> H[Picture first, your OK]
+    H --> I[Tests: only what the change touches, then the full suite, device tests and finger test]
+    I --> R[Independent review of the whole build]
+    R --> J[Install on the test device]
+    J --> K[git status / diff summary]
+    K --> L{Your approval}
+    L -->|yes| M[Commit]
+```
+
+This is the path of a medium or big feature. Small tasks and bug fixes skip the plan and its approval and start at once.
+
+Sub-agents load your `~/.claude/CLAUDE.md` on their own (see the Claude Code
+[sub-agents documentation](https://code.claude.com/docs/en/sub-agents)). That is why the agent files are short: shared
+rules such as the Working Discipline live once in `CLAUDE.md`, and each agent file only holds that role's own rules.
+A rule file in `~/.claude/rules/` starts with a `paths:` list and loads by itself when a session opens a file that
+matches it; the core's table tells an agent which rule file to read first when none was loaded.
+
+More detail: [how-it-works.md](how-it-works.md).

@@ -1,5 +1,61 @@
 # Changelog
 
+## 1.4.0 - 2026-12-26
+
+- **First meeting.** The published `CLAUDE.md` holds nobody's name. While the Owner Profile still holds a `{{...}}`
+  value, the lead introduces itself at the first session, asks your name and the few things it cannot see for itself
+  (country, test devices, image and video tool), takes the language from your messages, the time zone from the PC's
+  clock and the legal modules from the country, writes them into the profile of your own copy, records the changed
+  lines in the rule inventory and pins them. New line at the top of the core (it replaces "Start Here") and a new
+  "First Meeting" rule in `rules/upkeep.md`: it asks once per session and never holds up the work, a value you do
+  not want to give becomes `not given`, and the profile is never copied into a repository, a public page or a brief
+  for an outside service (it stands in your `CLAUDE.md`, the rule inventory and your local backup package). Quick
+  start step 3 is now "Meet the lead".
+- **No surprise bill.** New eleventh rule file `rules/paid-services.md`: before a service that can cost money is
+  connected, free plans included, the lead reads the provider's own page that day, tells you the monthly estimate, the
+  most you can lose and what stops working at the limit, and waits for your yes. A budget that only sends an alert is
+  never called a limit, only you enter payment details, and tests and agents never spend.
+- **A second pair of eyes before the owner sees anything** (`rules/features-and-screens.md`): nothing is put before you
+  as ready until a roster agent that did not make it has examined the real result, in the fast lane too (one short
+  look). What reaches you says who looked, what was found and fixed, and what nobody checked. Only what you ask to see
+  at once comes unreviewed, labelled "not reviewed yet".
+- **Green is never bought by removing what the app does** (`rules/builds-and-locks.md`): an error, a warning or a red
+  test is repaired at its cause, never by deleting, emptying, skipping or switching off what it sits in. When there is
+  no other way, the agent stops and the lead decides and tells you what would go away. A fix is reported with what the
+  removed lines did and the test counts before and after; the Certainty gate in the core asks for the same.
+- **Honest verdict, no empty praise** (`CLAUDE.md` section 1): before starting on your idea, the lead learns why you want
+  it and says whether it is good, middling or poor and why, its biggest risk, and a better way if there is one. If you
+  insist, it does it without arguing again.
+- **Phones, tablets and foldables alike** (`rules/android-ios.md`): every mobile app, game or book is built for all of
+  them from its first sketch, with a layout made for a wide window, and keeps your place when the device is folded,
+  unfolded, turned or resized. The file's `paths:` list now also names Godot and Unity project files, so it loads for
+  games too.
+- **Finger test** (`rules/android-ios.md`): after the device tests are green, the main actions of the touched screens are
+  repeated through the system's own touch path, one at a time at a person's pace, each followed by a checked screenshot.
+  On your own phone only the lead runs it, and only when the phone lets the PC send touches; otherwise the report says
+  it was not run.
+- **Three review rounds** instead of two (`CLAUDE.md` section 4, `rules/lead-team.md`): what still stands after them is
+  told to you plainly and never shown as done.
+- **Agents:** `legal-ip-advisor` moves from `fable` to `sonnet` at effort `xhigh`, and `test-engineer` now runs at
+  `xhigh`; only `security-auditor` is left on `fable`. The tiering rule in `rules/lead-team.md` says the same.
+- **Guards: one handler each, no filter.** `guard.ps1` and `delete-guard.ps1` were registered through 66 handlers, each
+  with one `"if"` filter. A filter is best-effort: when Claude Code cannot split a command into subcommands it starts
+  the hook without applying it, so a long command could start every filtered handler of its tool at once, and on a PC
+  busy with builds none of them answered within its time limit; harmless commands were blocked again and again. Each
+  guard is now registered through one handler without a filter: two short starts for every command, never more
+  (measured on a busy PC: 0.6 to 1.9 seconds for both), and each ends without a decision when the command does not
+  concern it. Both were proven live (each refused its own forbidden command in Bash and in PowerShell).
+  **When you update:** take the old handlers of these two guards out of `"hooks"` in your `settings.json` and put in
+  what `rules-check.ps1 -ExpectedHooks` prints; the rules check now refuses old filtered handlers left next to the new
+  one. `settings.example.json` holds the new block.
+- **Two thirds of the machine's memory** (`rules/builds-and-locks.md`): the builds, daemons, emulators and test runs of
+  all sessions together take at most two thirds of the installed memory, computed from the measured total; a job that
+  would pass it waits.
+- **The rules checker reads every effort level** the tiering line names (`xhigh` too), with tests.
+- **Front page redesigned** (English and Turkish), with a banner (`docs/assets/banner.svg`). The long sections moved into
+  `docs/`, each page in both languages: `features`, `install`, `safety-and-backup`, `guards`, `team` and `faq`.
+  `docs/how-it-works` and `docs/customize` were brought up to this version.
+
 ## 1.3.0 - 2026-12-23
 
 - **Core and rule files.** `CLAUDE.md` is now a short core (what every session and every sub-agent needs every time,

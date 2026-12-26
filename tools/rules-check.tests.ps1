@@ -111,7 +111,12 @@ exit $LASTEXITCODE
 
     # the block the tool itself prints
     $block = Get-Block
-    Check 'the printed block holds a list under every "hooks", also for a single handler' ($blockText -notmatch '"hooks":\s*\{' -and $block.PreToolUse[1].hooks -is [array] -and $block.SessionStart[0].hooks -is [array] -and $block.PreToolUse[0].hooks.Count -ge 40)
+    Check 'the printed block holds a list under every "hooks", also for a single handler' ($blockText -notmatch '"hooks":\s*\{' -and $block.PreToolUse[1].hooks -is [array] -and $block.SessionStart[0].hooks -is [array] -and $block.PreToolUse[0].hooks -is [array])
+    # one handler for each guard and no "if" anywhere: an "if" is best-effort, and a command Claude Code cannot split
+    # into subcommands starts every filtered handler of its tool at once (the two guards had 66, none answering in time on a busy PC)
+    $allHandlers = @($block.Values | ForEach-Object { $_ } | ForEach-Object { $_.hooks } | ForEach-Object { $_ })
+    $shellStarts = @($block.PreToolUse | Where-Object { $_.matcher -match 'Bash' } | ForEach-Object { $_.hooks } | ForEach-Object { $_ })
+    Check 'the printed block starts each guard through one handler, without an "if", and at most two for a shell command' ($allHandlers.Count -eq 4 -and @($allHandlers | Where-Object { $_.ContainsKey('if') }).Count -eq 0 -and $shellStarts.Count -eq 2)
     $r = Invoke-Check ([ordered]@{ hooks = (Get-Block) }) $null
     Check "the printed block is accepted and switches all four guards on ($($r.Fix))" ($r.Code -eq 0 -and $r.Text -match 'guards switched on: guard\.ps1, agent-guard\.ps1, session-check\.ps1, delete-guard\.ps1')
     $b = Get-Block; $b.PreToolUse[1].hooks[0].command = $pwshForward; $b.SessionStart[0].matcher = ''
@@ -121,16 +126,37 @@ exit $LASTEXITCODE
     $r = Invoke-Check ([ordered]@{ hooks = $b }) $null
     Check "a plain call written as one line is accepted ($($r.Fix))" ($r.Code -eq 0)
 
+    # the tiering line and an agent's own file must agree on effort, every level the line names (xhigh too)
+    $tierLine = "$(Get-Content -LiteralPath (Join-Path $root 'rules\lead-team.md') | Where-Object { $_ -match '^\s*- \*\*Defaults:\*\*' } | Select-Object -First 1)"
+    $xhighAgent = if (($tierLine -split 'Effort is')[1] -match '`xhigh` for `([a-z\-]+)`') { $Matches[1] } else { '' }
+    Check 'the tiering line names an agent that runs at xhigh' ([bool]$xhighAgent)
+    foreach ($case in @(@{ Agent = $xhighAgent; Wrong = 'high'; Says = 'xhigh' }, @{ Agent = 'docs-writer'; Wrong = 'xhigh'; Says = 'medium' }, @{ Agent = 'code-reviewer'; Wrong = 'medium'; Says = 'high' })) {
+        if (-not $case.Agent) { continue }
+        $agentFile = Join-Path $root "agents\$($case.Agent).md"; $agentText = [IO.File]::ReadAllText($agentFile)
+        [IO.File]::WriteAllText($agentFile, ($agentText -replace '(?m)^effort:.*$', "effort: $($case.Wrong)"))
+        $r = Invoke-Check ([ordered]@{ hooks = (Get-Block) }) $null
+        Check "an agent file at effort $($case.Wrong) where the tiering line says $($case.Says) is reported" ($r.Code -eq 1 -and $r.Fix -match "gives $($case.Agent) effort $($case.Says), its frontmatter says $($case.Wrong)")
+        [IO.File]::WriteAllText($agentFile, $agentText)
+    }
+    $r = Invoke-Check ([ordered]@{ hooks = (Get-Block) }) $null
+    Check "with the agent files put back the check passes again ($($r.Fix))" ($r.Code -eq 0)
+
     # registrations that look right and do not run
     $b = Get-Block; $b.PreToolUse[1].hooks = $b.PreToolUse[1].hooks[0]
     $r = Invoke-Check ([ordered]@{ hooks = $b }) $null
     Check 'a single handler written without its list is reported' ($r.Code -eq 1 -and $r.Fix -match 'must hold a list')
     $b = Get-Block; $b.PreToolUse[0].matcher = 'Bash'; $b.PreToolUse += [ordered]@{ matcher = 'PowerShell'; hooks = @((Get-GuardHandler 'PowerShell(*adb*)')) }
     $r = Invoke-Check ([ordered]@{ hooks = $b }) $null
-    Check 'PowerShell filters that sit under the Bash matcher do not count for PowerShell' ($r.Code -eq 1 -and $r.Fix -match 'guard\.ps1 is not started for \d+ kind')
+    Check 'a PowerShell handler that carries a filter does not count for PowerShell: the guard must see every command' ($r.Code -eq 1 -and $r.Fix -match 'guard\.ps1 is narrowed by a filter')
     $b = Get-Block; $b.PreToolUse[0] = [ordered]@{ matcher = 'Bash'; hooks = @((Get-GuardHandler '')) }; $b.PreToolUse += [ordered]@{ matcher = 'PowerShell'; hooks = @((Get-GuardHandler 'PowerShell(zzz-never)')) }
     $r = Invoke-Check ([ordered]@{ hooks = $b }) $null
-    Check 'a handler without a filter covers only the tool its matcher lets through' ($r.Code -eq 1 -and $r.Fix -match 'guard\.ps1 is not started for \d+ kind' -and $r.Fix -notmatch 'Bash\(')
+    Check 'a handler without a filter covers only the tool its matcher lets through' ($r.Code -eq 1 -and $r.Fix -match 'guard\.ps1 is narrowed by a filter')
+    $b = Get-Block; $b.PreToolUse[0].hooks = @($b.PreToolUse[0].hooks[0], (Get-GuardHandler 'Bash(*adb*)'), (Get-GuardHandler 'PowerShell(*adb*)'))
+    $r = Invoke-Check ([ordered]@{ hooks = $b }) $null
+    Check 'old filtered handlers left next to the new one are reported: they would all start again for a long command' ($r.Code -eq 1 -and $r.Fix -match '(?<!agent-|delete-)guard\.ps1 is also started by 2 handler\(s\) that carry an "if"' -and $r.Fix -match 'hooks\.PreToolUse\[0\]\.hooks\[1\] and 1 more' -and $r.Text -notmatch 'guards switched on: guard\.ps1')
+    $b = Get-Block; $b.PreToolUse[0].matcher = 'Bash'
+    $r = Invoke-Check ([ordered]@{ hooks = $b }) $null
+    Check 'the device guard registered for Bash alone is reported for PowerShell' ($r.Code -eq 1 -and $r.Fix -match 'guard\.ps1 is not registered for PowerShell')
     $b = Get-Block; $b.PreToolUse[1].hooks = @([ordered]@{ type = 'command'; command = "pwsh.exe -NoProfile -Command exit 0 # -File $forward/hooks/agent-guard.ps1"; timeout = 30 })
     $r = Invoke-Check ([ordered]@{ hooks = $b }) $null
     Check 'a line that runs something else and only mentions the guard is not a registration' ($r.Code -eq 1 -and $r.Fix -match 'agent-guard\.ps1 exists but no PreToolUse hook runs it')
@@ -158,9 +184,12 @@ exit $LASTEXITCODE
     $b = Get-Block; foreach ($handler in $b.PreToolUse[1].hooks) { $handler['async'] = $true }
     $r = Invoke-Check ([ordered]@{ hooks = $b }) $null
     Check 'a guard marked async is reported' ($r.Code -eq 1 -and $r.Fix -match 'agent-guard\.ps1 is marked async')
-    $b = Get-Block; $b.PreToolUse[0].hooks = @($b.PreToolUse[0].hooks | Where-Object { $_['if'] -cne 'PowerShell(*Stop-Process*)' })
+    $b = Get-Block; $b.PreToolUse[0].hooks[0]['if'] = 'PowerShell(*adb*)'
     $r = Invoke-Check ([ordered]@{ hooks = $b }) $null
-    Check 'one missing filter is reported' ($r.Code -eq 1 -and $r.Fix -match 'not started for 1 kind' -and $r.Fix -match 'Stop-Process')
+    Check 'a filter on the device guard is reported: it must see every command' ($r.Code -eq 1 -and $r.Fix -match '(?<!agent-|delete-)guard\.ps1 is narrowed by a filter')
+    $b = Get-Block; $deleteAt = @($b.PreToolUse | ForEach-Object { Split-Path -Leaf $_.hooks[0].args[-1] }).IndexOf('delete-guard.ps1'); $b.PreToolUse[$deleteAt].hooks[0]['if'] = 'Bash(*rm*)'
+    $r = Invoke-Check ([ordered]@{ hooks = $b }) $null
+    Check 'a filter on the delete guard is reported: it must see every command' ($deleteAt -ge 0 -and $r.Code -eq 1 -and $r.Fix -match 'delete-guard\.ps1 is narrowed by a filter')
     $b = Get-Block; $b.PreToolUse[1].hooks[0]['if'] = 'Agent(zzz)'
     $r = Invoke-Check ([ordered]@{ hooks = $b }) $null
     Check 'a filter on the roster guard is reported' ($r.Code -eq 1 -and $r.Fix -match 'agent-guard\.ps1 is narrowed by a filter')
@@ -300,6 +329,9 @@ exit $LASTEXITCODE
         $b = $moreText | ConvertFrom-Json -AsHashtable; $b.PreToolUse[$moreAt].hooks[1]['if'] = ''
         $r = Invoke-HomeCheck -Settings ([ordered]@{ hooks = $b }) -Local $null -CheckTool $moreTool
         Check 'with a made-up extra row an empty "if" does not count as "sees every call"' ($r.Code -eq 1 -and $r.Fix -match 'made-up-guard\.ps1 is not started for \d+ kind' -and @($r.Fix -split "`n").Count -eq 1)
+        $b = $moreText | ConvertFrom-Json -AsHashtable; $b.PreToolUse[$moreAt].hooks[0]['if'] = $b.PreToolUse[$moreAt].hooks[0]['if'] -replace '\(', ([string][char]0x200B + '(')
+        $r = Invoke-HomeCheck -Settings ([ordered]@{ hooks = $b }) -Local $null -CheckTool $moreTool
+        Check 'with a made-up extra row a filter that differs by one invisible character does not count as that filter' ($r.Code -eq 1 -and $r.Fix -match 'made-up-guard\.ps1 is not started for 1 kind' -and @($r.Fix -split "`n").Count -eq 1)
         $b = $moreText | ConvertFrom-Json -AsHashtable; foreach ($handler in $b.PreToolUse[$moreAt].hooks) { $handler.args = @('-NoProfile', '-File', '$HOME/.claude/hooks/made-up-guard.ps1') }
         $r = Invoke-HomeCheck -Settings ([ordered]@{ hooks = $b }) -Local $null -CheckTool $moreTool
         $lines = @($r.Fix -split "`n")
@@ -366,8 +398,8 @@ exit $LASTEXITCODE
     Test-NotOn 'a session-start matcher that only looks empty' $b -Guard $startName
     $b = Get-Block; $moved = [ordered]@{}; foreach ($name in $b.Keys) { $moved[$(if ($name -ceq 'PreToolUse') { "Pre${zw}ToolUse" } else { $name })] = $b[$name] }
     Test-NotOn 'an invisible character in the name of the event' $moved -Guard (Get-GuardName ([ordered]@{ PreToolUse = $b.PreToolUse }))
-    $b = Get-Block; $firstName = Split-Path -Leaf $b.PreToolUse[0].hooks[0].args[-1]; foreach ($handler in $b.PreToolUse[0].hooks) { $handler['if'] = $handler['if'] -replace '\(', "$zw(" }
-    Test-NotOn 'an invisible character in every filter' $b -Guard $firstName
+    $b = Get-Block; $firstName = Split-Path -Leaf $b.PreToolUse[0].hooks[0].args[-1]; foreach ($handler in $b.PreToolUse[0].hooks) { $handler['if'] = "Bash$zw(*adb*)" }
+    Test-NotOn 'a filter with an invisible character on a guard that must see every command' $b -Guard $firstName
 
     # review M3: no line of the output repeats a value from the settings
     $b = Get-Block

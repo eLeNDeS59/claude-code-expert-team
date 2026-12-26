@@ -29,8 +29,9 @@
 #   - commands hidden in script files, python -c, flutter, react-native, fastboot, pwsh -EncodedCommand;
 #   - a serial exported inside a ( subshell ) is taken as set for the rest of the line;
 #   - [Environment]::SetEnvironmentVariable is not read as naming a device: write  $env:ANDROID_SERIAL = '...';
-#   - settings.json starts it only for commands that mention adb, gradle, bash, sh or a kill tool in the usual
-#     spellings (the filter keeps every other command free of its start-up time);
+#   - it is started for every Bash and PowerShell command (one handler, no "if" filter), but judges only those that
+#     mention adb or gradle (for a sub-agent also a kill tool); any other spelling passes;
+#   - a command longer than 200 000 characters is not judged;
 #   - a side session is a main session to this guard: nothing in a tool call tells them apart.
 # It fails open: a call it cannot read or parse gets no decision.
 # Tests: pwsh -NoProfile -File ~/.claude/hooks/guard.tests.ps1   (run them after any change here)

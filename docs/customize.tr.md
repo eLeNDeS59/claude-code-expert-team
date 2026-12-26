@@ -3,7 +3,7 @@
 [English](customize.md) | Türkçe
 
 İndirdiğin kopyayı kendi kullanımın için uyarlayabilirsin. İlk ve asıl beklenen adım, `CLAUDE.md` dosyasının başına
-yakın **Owner Profile** (sahip profili) bölümünü doldurmaktır. Lisans (CC BY-ND 4.0) gereği değiştirilmiş bir sürümü
+yakın **Owner Profile** (sahip profili) bölümüdür. Lisans (CC BY-ND 4.0) gereği değiştirilmiş bir sürümü
 yayımlayamazsın.
 
 ## Önce bilinmesi gereken: her kural cümlesi kayıtlıdır
@@ -22,9 +22,9 @@ Kolay yol: değişikliği Claude'a ne istediğini söyleyerek yap ("X kuralını
 mühürle"). Liderin kendi kuralları (`rules/upkeep.md`) bu adımları anlatır. Ajan dosyaları dökümde değildir; denetim
 onların yalnız modelini ve eforunu kademe kuralıyla karşılaştırır.
 
-Çekirdeğin denetlenen bir boyut sınırı vardır (26.000 karakter) ve altı profil değerinin tamamı için yaklaşık 400
-karakter yer bırakır; onları ve `CLAUDE.md` dosyasına eklediğin her şeyi kısa tut, uzun kurallar bir kural dosyasına
-aittir.
+Çekirdeğin denetlenen bir boyut sınırı vardır (26.000 karakter) ve altı profil değerinin tamamı için yaklaşık 150
+karakter yer bırakır; bu yüzden her değeri birkaç sözcükle sınırla, `CLAUDE.md` dosyasına eklediğin diğer her şeyi de
+kısa tut. Uzun kurallar bir kural dosyasına aittir.
 
 ## Owner Profile alanları
 
@@ -34,11 +34,17 @@ aittir.
 | `{{LANGUAGE}}` | Yanıt, özet ve raporların dili | Türkçe |
 | `{{COUNTRY}}`, `{{TIMEZONE}}` | Ülke ve saat dilimi | Türkiye, UTC+3 |
 | `{{LEGAL_MODULES}}` | Projelerine uygulanan hukuk modülleri | Türkiye + AB, ya da kendi ülken |
-| `{{TEST_DEVICES}}` | Test telefonları ve emülatörler; günlük cihazın hangisi; yoksa "none" | Pixel 8 (adb seri no) |
+| `{{TEST_DEVICES}}` | Test telefonları ve emülatörler; günlük cihazın hangisi; yoksa "none" | bir telefon (adb seri numarası) |
 | `{{IMAGE_TOOL}}` | Claude'un istediği resim ve videolar için kullandığın araç; yoksa "none" | kullandığın herhangi bir görsel üretici |
 
-Her satırın yalnız `{{...}}` kısmını değiştir, satırın gerisini koru: kayıt adımı bir profil satırını değerin
-çevresindeki sözcüklerden tanır. README'deki hızlı başlangıcın 3. adımı Claude'a söylenecek cümleyi verir.
+Bunları elle doldurmak zorunda değilsin: ilk oturumunda lider kendini tanıtır, adını ve kendi göremediklerini sorar,
+değerleri yazar ve kaydeder (`rules/upkeep.md` içindeki "First Meeting";
+[kurulumun 3. adımı](install.tr.md#3-liderle-tanış) ne göreceğini anlatır). Kendin düzenlersen her satırın yalnız `{{...}}` kısmını değiştir, satırın gerisini koru (kayıt
+adımı bir profil satırını değerin çevresindeki sözcüklerden tanır), her değeri tek satırda tut ve içinde nokta, ters
+tırnak ya da süslü ayraç olmasın (nokta, satırı kural dökümü için böler), sonra Claude'dan profili kural dökümüne
+kaydedip mühürlemesini iste. Vermek istemediğin bir değer `not given` (verilmedi) olur. Hiç sorulmasını istemiyorsan
+soran iki yeri de yeniden yaz: `CLAUDE.md` dosyasının başındaki "First Meeting" satırı ve `rules/upkeep.md`
+içindeki kural (ve değişikliği kaydet).
 
 ## Hukuk modülü
 
@@ -65,10 +71,10 @@ verdiğini kontrol et; vermiyorsa Claude'a yalnız istemi vermesini söyle.
 `settings.example.json` isteğe bağlı bir `permissions` bloğu (`ask` ve `deny` listeleri) ile bekçilerin `hooks`
 bloğunu içerir. Bunları kendi `~/.claude/settings.json` dosyana birleştir; dosyanın üzerine yazma. İstemediğin izin
 satırını sil ya da engellenmek yerine sorulmasını istiyorsan `deny` listesinden `ask` listesine taşı. Kancalar için her
-zaman `rules-check.ps1 -ExpectedHooks` komutunun kendi klasörün için yazdırdığı bloğu al. [README](../README.tr.md)
-içindeki "Hızlı başlangıç" ve "Güvenlik ayarları" bölümlerine ve Claude Code
-[izinler](https://code.claude.com/docs/en/permissions) ile [kancalar](https://code.claude.com/docs/en/hooks)
-belgelerine bak.
+zaman `rules-check.ps1 -ExpectedHooks` komutunun kendi klasörün için yazdırdığı bloğu al.
+[Kurulum, 2. adım](install.tr.md#2-bekçileri-aç-windows), [Güvenlik ayarları](safety-and-backup.tr.md#güvenlik-ayarları)
+ve Claude Code [izinler](https://code.claude.com/docs/en/permissions) ile
+[kancalar](https://code.claude.com/docs/en/hooks) belgelerine bak.
 
 - **Silme bekçisinin ayrıca koruduğu klasörler:** `~/.claude/protected-folders.txt` dosyasına satır başına bir yol yaz
   (bir klasör ya da tek bir dosya). Silme bekçisi proje klasörlerini kendisi bulur.
@@ -85,13 +91,14 @@ Birkaç kural, özgün sahibin çalışma biçimini yansıtır; kendi kopyan iç
 - **Plain Words, No Code** (`CLAUDE.md` bölüm 1): kod okuyorsan yeniden yaz.
 - **Deletions Decided by the Lead** (`CLAUDE.md` bölüm 2): ajanlar listeler, lider karar verir ve sana tek satırda
   söyler. Her silmeyi kendin onaylamak istiyorsan yeniden yaz.
-- **Model adları** (ajanların başlık bölümü ve `rules/lead-team.md` içindeki kademe kuralı): `security-auditor` ve
-  `legal-ip-advisor` `fable` model adını kullanır. Claude Code'unda böyle bir model yoksa iki ajan dosyasında
-  `model: fable` satırını `model: opus` yap **ve** kademe kuralının "Defaults" cümlesinde iki adı taşı, sonra kaydet;
+- **Model adları** (ajanların başlık bölümü ve `rules/lead-team.md` içindeki kademe kuralı): `fable` model adını yalnız
+  `security-auditor` kullanır. Claude Code'unda böyle bir model yoksa `agents/security-auditor.md` dosyasında
+  `model: fable` satırını `model: opus` yap **ve** kademe kuralının "Defaults" cümlesinde o tek adı taşı, sonra kaydet;
   kural denetimi iki yeri karşılaştırır ve `project-lead` dışındaki bir ajan için `inherit` kabul etmez.
 - **Avukata yönlendirme yok** (`rules/legal-licences.md`, `agents/legal-ip-advisor.md`): ajanların ne zaman yetkili
   bir kişinin karar vermesi gerektiğini söylemesini istiyorsan yeniden yaz.
-- **Oturum başındaki yedek:** oturum denetimini kaydetmeden önce README'deki "Yedek" bölümüne bak.
+- **Oturum başındaki yedek:** oturum denetimini kaydetmeden önce
+  [Yedek: kendiliğinden ne olur](safety-and-backup.tr.md#yedek-kendiliğinden-ne-olur) bölümünü oku.
 - **Post-Quantum Encryption by Default** (`rules/encryption.md`) ve **beceri ve eklenti uyum haritası**
   (`rules/skills-plugins.md`) geneldir; bir projenin aksi için nedeni yoksa koru.
 

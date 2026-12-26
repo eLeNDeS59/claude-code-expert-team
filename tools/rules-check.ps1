@@ -10,30 +10,26 @@ $ErrorActionPreference = 'Stop'
 
 # Which hook runs which script, for which calls. This table is the one place: the settings are checked against it,
 # and -ExpectedHooks prints it as the block to put into settings.json (also after a restore under another user name).
-# Covers: what the matcher must let through. Filters: the "if" of each handler; they keep every other command free of
-# the guard's start-up time, so a command none of them matches is never seen by the guard (Bash filters are
-# case-sensitive, PowerShell filters are not; "*kill*" alone is avoided because it would match every "skills" path).
+# Covers: what the matcher must let through. Filters: the "if" of each handler, for a row that may be narrowed; a row
+# without them must see every call. The two command guards carry none, on purpose: an "if" is best-effort (hooks
+# reference, "How if patterns match Bash commands": when Claude Code cannot split a command into subcommands it runs the
+# hook without applying the pattern), so a long command could start every filtered handler of its tool at once (the two
+# guards had 66 such handlers, 42 of them for Bash), and on a busy machine none of them answered within its time limit.
+# One handler per guard is two starts for every command and never more. Each guard ends without judging when the command
+# holds none of the words it watches; what every command pays is the start of two pwsh processes (measured on a PC busy
+# with builds and an emulator: 0.6 to 1.9 s for both together).
 # OnFailure = 'block' (hooks reference, "Block the action when a hook fails", Claude Code 2.1.295+): a guard
 # that cannot start, ends with an error code or is cut off at its time limit stops the call instead of letting it through
 # unchecked. An error a guard catches itself still lets the call through (it exits 0): a bug in a guard must not block every command.
 # Not on the session check: nothing is to be stopped there.
 $hookTable = @(
-    @{ File = 'guard.ps1'; Event = 'PreToolUse'; Matcher = 'Bash|PowerShell'; Covers = @('Bash', 'PowerShell'); Timeout = 30; OnFailure = 'block'; Filters = @(
-            'Bash(*adb*)', 'Bash(*ADB*)', 'Bash(*Adb*)', 'Bash(*gradle*)', 'Bash(*GRADLE*)', 'Bash(*Gradle*)', 'Bash(*bash*)', 'Bash(sh)', 'Bash(sh *)',
-            'Bash(*askkill*)', 'Bash(*ASKKILL*)', 'Bash(*askKill*)', 'Bash(*tskill*)', 'Bash(*pkill*)', 'Bash(*killall*)', 'Bash(*pgrep*)', 'Bash(*pidof*)', 'Bash(*jps*)', 'Bash(*xargs*kill*)', 'Bash(kill *)', 'Bash(* kill*)',
-            'Bash(*wmic*)', 'Bash(*WMIC*)', 'Bash(*Stop-Process*)', 'Bash(*stop-process*)', 'Bash(*.Kill*)', 'Bash(*Invoke-CimMethod*)', 'Bash(*Remove-CimInstance*)',
-            'PowerShell(*adb*)', 'PowerShell(*gradle*)', 'PowerShell(*taskkill*)', 'PowerShell(*tskill*)', 'PowerShell(*Stop-Process*)', 'PowerShell(*spps*)', 'PowerShell(*wmic*)', 'PowerShell(*jps*)',
-            'PowerShell(*.Kill*)', 'PowerShell(*.Terminate*)', 'PowerShell(*Invoke-CimMethod*)', 'PowerShell(*Remove-CimInstance*)', 'PowerShell(kill *)', 'PowerShell(* kill*)')
-    }
+    @{ File = 'guard.ps1'; Event = 'PreToolUse'; Matcher = 'Bash|PowerShell'; Covers = @('Bash', 'PowerShell'); Timeout = 30; OnFailure = 'block'; Filters = $null }
     @{ File = 'agent-guard.ps1'; Event = 'PreToolUse'; Matcher = 'Agent'; Covers = @('Agent'); Timeout = 30; OnFailure = 'block'; Filters = $null }
     @{ File = 'session-check.ps1'; Event = 'SessionStart'; Matcher = 'startup|resume|fork'; Covers = @('startup', 'resume', 'fork'); Timeout = 30; Filters = $null }      # 30 s for every guard: on a busy machine one was cut off after 10 s and the action went through unchecked
-    # the delete guard: its filters are wide on purpose ("rm" inside any word), because a delete it never sees is a delete it cannot stop;
-    # its time limit leaves room, because on a machine busy with builds a guard needs up to 20 s to start (measured)
-    @{ File = 'delete-guard.ps1'; Event = 'PreToolUse'; Matcher = 'Bash|PowerShell'; Covers = @('Bash', 'PowerShell'); Timeout = 30; OnFailure = 'block'; Filters = @(
-            'Bash(*rm*)', 'Bash(*RM*)', 'Bash(*Rm*)', 'Bash(*find *)', 'Bash(*rd *)', 'Bash(*RD *)', 'Bash(*del *)', 'Bash(*DEL *)', 'Bash(*erase *)', 'Bash(*ri *)',
-            'Bash(*emove-*tem*)', 'Bash(*EMOVE-ITEM*)', 'Bash(*Directory]::Delete*)', 'Bash(*.Delete(*)',
-            'PowerShell(*rm*)', 'PowerShell(*ri *)', 'PowerShell(*ri)', 'PowerShell(*del*)', 'PowerShell(*erase*)', 'PowerShell(*rd *)', 'PowerShell(*rd)', 'PowerShell(*emove-*tem*)', 'PowerShell(*find *)', 'PowerShell(*.Delete(*)')
-    }
+    # the delete guard sees every command: a delete it never sees is a delete it cannot stop;
+    # its time limit leaves room: on a machine busy with builds a guard once needed up to 20 s to start (an earlier
+    # measurement, from the time of the filtered handlers; it is the reason for the 30 s limit)
+    @{ File = 'delete-guard.ps1'; Event = 'PreToolUse'; Matcher = 'Bash|PowerShell'; Covers = @('Bash', 'PowerShell'); Timeout = 30; OnFailure = 'block'; Filters = $null }
 )
 if ($ExpectedHooks) {
     $block = [ordered]@{}
@@ -358,12 +354,16 @@ if (-not $defaults) { $problems.Add('the rules: the model tiering "Defaults" lin
         if ($roster.ContainsKey($word) -and $tier) { $named[$word] = $tier }
     }
     $effortPart = if ($defaults -match 'Effort is(.*)$') { $Matches[1] } else { '' }
-    $highNames = Get-Ticked (($effortPart -split '`medium`')[0] -replace '\([^)]*\)', '')
+    $level = $null; $effortNamed = @{}                                                           # a level word, then the agents it names: "`xhigh` for `a` and `b`; `high` for ... `c`; `medium` for the rest"
+    foreach ($word in (Get-Ticked ($effortPart -replace '\([^)]*\)', ''))) {
+        if ($word -in 'low', 'medium', 'high', 'xhigh') { $level = $word; continue }
+        if ($roster.ContainsKey($word) -and $level) { $effortNamed[$word] = $level }
+    }
     foreach ($name in $roster.Keys) {
         if ($name -eq 'project-lead') { continue }
         if (-not $named.ContainsKey($name)) { $problems.Add("rules/lead-team.md: the tiering line does not place $name on a model"); continue }
         if ($named[$name] -ne $roster[$name]['model']) { $problems.Add("the tiering line (rules/lead-team.md) says $name runs on $($named[$name]), its frontmatter says $($roster[$name]['model'])") }
-        $want = if ($roster[$name]['model'] -in 'fable', 'opus' -or $name -in $highNames) { 'high' } else { 'medium' }
+        $want = if ($effortNamed.ContainsKey($name)) { $effortNamed[$name] } elseif ($roster[$name]['model'] -in 'fable', 'opus') { 'high' } else { 'medium' }
         if ($effortPart -and $roster[$name]['effort'] -ne $want) { $problems.Add("the tiering line (rules/lead-team.md) gives $name effort $want, its frontmatter says $($roster[$name]['effort'])") }
     }
 }
@@ -530,6 +530,10 @@ if (-not (Test-Path -LiteralPath $settingsPath)) { $problems.Add('settings.json 
                 $problems.Add("settings.json: hooks/$($row.File) is not registered for $($uncovered -join ' and ') (a matcher is case-sensitive)"); continue
             }
             if ($narrowed) { $problems.Add("settings.json: the $($row.Event) hook for hooks/$($row.File) is narrowed by a filter, but it must see every call"); continue }
+            # A guard that must see every call is registered through handlers without "if" and nothing else: old filtered
+            # handlers left next to the new one would start again all at once for a command Claude Code cannot split.
+            $filtered = @($mine | Where-Object { $_.Filter })
+            if (-not $row.Filters -and $filtered.Count) { $problems.Add("settings.json: hooks/$($row.File) is also started by $($filtered.Count) handler(s) that carry an ""if"" ($($filtered[0].Handler)$(if ($filtered.Count -gt 1) { " and $($filtered.Count - 1) more" })): take them out, a handler without ""if"" is its whole registration (a command Claude Code cannot split starts every filtered handler at once)"); continue }
             if ($lost.Count) { $problems.Add("settings.json: hooks/$($row.File) is not started for $($lost.Count) kind(s) of command it must see, for example $(@($lost | Select-Object -First 4) -join ', ') (rules-check.ps1 -ExpectedHooks prints the full block)"); continue }
             $rowsOpen[$row.File]--
         }
@@ -574,7 +578,7 @@ if (-not (Test-Path -LiteralPath $inventoryTool -PathType Leaf)) { $problems.Add
 # rewording and removal. Whatever is added, reworded, moved, retired, deleted or typed in by hand shows at the next check,
 # at every session start, until the lead puts the new line here (rules-inventory.ps1 -Pin prints it): a recorded change
 # is therefore seen, not only stored.
-$inventoryAnchor = @{ Count = 409; Sha256 = '62C2CD34108979A6EDD1D45C3D0F607DBFFD179D378058D2B6DB4834FE301A65'; Set = '2026-12-23' }
+$inventoryAnchor = @{ Count = 520; Sha256 = '0899D008FB6460741671136B9F53A3EA5AC873B69B33F7C0F0B8B80BA87F4C6F'; Set = '2026-12-26' }
 $inventoryPath = Join-Path $Root 'tools\rules-inventory.json'
 if (Test-Path -LiteralPath $inventoryPath -PathType Leaf) {
     try {

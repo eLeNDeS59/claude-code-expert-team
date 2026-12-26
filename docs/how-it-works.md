@@ -9,11 +9,13 @@ English | [Türkçe](how-it-works.tr.md)
   watch. It is kept short on purpose (the rules check holds it under 26,000 characters), because every session and
   every sub-agent loads all of it every time. A project can add its own `CLAUDE.md`; where the two differ, the
   stricter rule wins.
-- **`rules/*.md`** go to `~/.claude/rules/`. Ten rule files that bind exactly like the core but load only where they
-  apply. Each starts with a `paths:` list; Claude Code loads the file by itself when a session reads or edits a
-  matching file in its working folder. The table at the top of the core names, for each kind of work, the rule file
-  to read first when it was not loaded. Three of them (`lead-team.md`, `skills-plugins.md`, `upkeep.md`) are marked
-  "read it" there: they are read on demand.
+- **`rules/*.md`** go to `~/.claude/rules/`. Eleven rule files that bind exactly like the core but load only where they
+  apply: `android-ios.md`, `web-php.md`, `builds-and-locks.md`, `copies-and-claims.md`, `features-and-screens.md`,
+  `legal-licences.md`, `paid-services.md`, `encryption.md`, `lead-team.md`, `skills-plugins.md` and `upkeep.md`. Each
+  starts with a `paths:` list; Claude Code loads the file by itself when a session reads or edits a matching file in its
+  working folder. The table at the top of the core names, for each kind of work, the rule file to read first when it was
+  not loaded. Three of them (`lead-team.md`, `skills-plugins.md`, `upkeep.md`) are marked "read it" there: they are read
+  on demand.
 - **`agents/*.md`** go to `~/.claude/agents/`. Each file has a frontmatter block (`name`, `description`, `tools`,
   `model`, `effort`) and a short body with that agent's rules. The files are short on purpose: sub-agents load
   `~/.claude/CLAUDE.md` on their own (see the Claude Code
@@ -32,7 +34,8 @@ English | [Türkçe](how-it-works.tr.md)
   - `rules-check.tests.ps1` and `rules-files.tests.ps1`: the tests of the check itself.
 - **`settings.example.json`** holds an optional `permissions` block (ask before commits, pushes, PRs and releases;
   deny secret files, history-destroying git commands and force pushes) and the `hooks` block that switches the guards
-  on, with a made-up path. See "Quick start" and "Safety settings" in the README.
+  on, with a made-up path. See [install, step 2](install.md#2-switch-the-guards-on-windows) and
+  [Safety settings](safety-and-backup.md#safety-settings).
 - **`protected-folders.txt`** goes to `~/.claude/`. One path per line: folders (or single files) the delete guard
   protects in addition to what it finds by itself. The file in this repository holds only comments.
 - **`lessons.md`** goes to `~/.claude/`. One line per lesson; the file in this repository is the empty template.
@@ -45,13 +48,15 @@ The guards and tools are PowerShell 7 scripts, written for and tested on Windows
    standards by name, acceptance criteria, edge cases, what not to do. Big work first gets a two-to-three-line
    "here is how I understood it" in your language.
 2. **Sizing** (`rules/lead-team.md`). Small (a few files): the lead writes it and one reviewer checks. Medium: one
-   writer and one or two reviewers, tests and review at the same time, at most 2 rounds. Big: research, plan with
-   wireframe, your yes, then writer/reviewer pairs, at most 2 rounds. Only blocker or major findings start another
+   writer and one or two reviewers, tests and review at the same time, at most 3 rounds. Big: research, plan with
+   wireframe, your yes, then writer/reviewer pairs, at most 3 rounds. Only blocker or major findings start another
    round.
 3. **Research.** Law and licences (`legal-ip-advisor`), security (`security-auditor`), competitors, and a GitHub search
    for open-source projects that solve the problem, reused only under permissive licences.
 4. **Plan and wireframe.** `ui-ux-architect` draws it (ASCII, Mermaid or SVG). Medium and Big work is not coded or
-   installed before you approve; Small work and bug fixes are done right away.
+   installed before you approve; Small work and bug fixes are done right away. Whatever the size, a service that can
+   cost money, free plans included, is connected only after your own yes for it: the lead first tells you the monthly
+   estimate, the most you can lose and what stops working at the limit (`rules/paid-services.md`).
 5. **Claim, copy, writer and reviewer pairs** (`rules/copies-and-claims.md`). A session claims a task before it
    changes files, so two sessions never do the same work. Work on files the build compiles is done in the writer's
    own copy of the project; when it is finished the lead brings it home with `copy-home.ps1` while holding the build
@@ -62,9 +67,15 @@ The guards and tools are PowerShell 7 scripts, written for and tested on Windows
    walkthrough as the person who will use it, and going beyond one expert: several experts' eyes, every case instead
    of a sample, every number computed twice, a deliberate attempt to break it. Every real-world rule has an official
    source and a test in the section's rulebook (`docs/rules/<section>.md` in the project).
-7. **Picture before tests.** A visible change is rendered once and shown to you; only after your OK do long device tests
-   and the full suite run.
-8. **No regressions, independent review, install, then git** (`CLAUDE.md` section 6). Before every install on your
+7. **A second pair of eyes** (`rules/features-and-screens.md`). Before you see anything as ready, an agent that did not
+   make it examines the real result, and blocker and major findings are fixed first, in at most 3 rounds. What reaches
+   you says who looked, what was found and fixed, what still stands and what nobody checked.
+8. **Picture before tests, then the finger test.** A visible change is rendered once and shown to you; only after your OK
+   do long device tests and the full suite run. When the device tests of a mobile app are green, its main actions are
+   repeated on an emulator through the system's own touch path, one at a time at a person's pace, each followed by a
+   screenshot that is checked; on your own phone only the lead does this, after the install and only when the phone lets
+   the PC send touches (`rules/android-ios.md`).
+9. **No regressions, independent review, install, then git** (`CLAUDE.md` section 6). Before every install on your
    device an automated whole-app tour runs on an emulator and each screen is compared with its last approved picture;
    every task in the build has had one reviewer pass by an agent that did not write it. Then the lead (never a
    sub-agent) installs on the test device, preserving app data; then a `git status` and diff summary. A commit happens
@@ -75,8 +86,8 @@ The guards and tools are PowerShell 7 scripts, written for and tested on Windows
 
 A change to what is shown only (a text, a colour, an icon, spacing, hiding or removing an element) that touches no
 stored data, logic, permission, network, account or payment is made by the lead in minutes: the edit, a compile, the
-touched tests, then one picture to you. It is not installed on your device by itself. The lead lists it as waiting and
-tells you in one plain line how many changes wait for the phone. The heavy steps (one independent review of the
+touched tests, one short look by a second agent at the picture and the diff, then one picture to you. It
+is not installed on your device by itself. The lead lists it as waiting and tells you in one plain line how many changes wait for the phone. The heavy steps (one independent review of the
 combined diff, the full suite, the whole-app tour, one install, the commit) run once for all waiting changes together:
 at the end of the working day, when you ask for the install, and before bigger work is installed. A change that turns
 out to touch more than what is shown leaves the fast lane and is sized again.
@@ -84,8 +95,8 @@ out to touch more than what is shown leaves the fast lane and is sized again.
 ## Rule files and the rule inventory
 
 The single rules file grew until every session paid for all of it. It was split: the core keeps what everyone needs
-every time, and ten rule files hold the rest. The risk of a split is that a rule gets lost, doubled or quietly changed
-on the way. The inventory answers that risk:
+every time, and eleven rule files hold the rest (`paid-services.md` is the newest). The risk of a
+split is that a rule gets lost, doubled or quietly changed on the way. The inventory answers that risk:
 
 - `tools/rules-inventory.json` has one numbered entry for every sentence, table row, heading and `paths:` list of the
   core and the rule files, with the file it stands in and the line it stands under.
@@ -97,7 +108,8 @@ on the way. The inventory answers that risk:
   change the check fails until that line is replaced by the one `-Pin` prints. That second step is what makes a change
   seen; an entry edited by hand breaks the pin as well.
 
-This is also why filling in the Owner Profile needs the one-time recording step of the quick start.
+This is also why the lead, after the first meeting (it introduces itself, asks your name and fills in the Owner Profile
+of your own copy), records the changed profile lines and pins them.
 
 ## The four guards
 
@@ -110,7 +122,8 @@ A guard is a hook: a script Claude Code runs before a tool call (or at session s
   `lock.ps1 -Run ... -Name <project>-build`). For a sub-agent it also denies anything but reading on a physical device
   and stopping every build daemon on the machine. Not seen: commands hidden in script files, `python -c`, `flutter`,
   `react-native`, `fastboot`, an encoded PowerShell command, a build started from a script file, other build tools,
-  and commands that mention none of the words its filter starts it for. A side session is a main session to it.
+  commands that mention none of the words it watches for (`adb`, `gradle`; for a sub-agent also the words that stop
+  processes), and a command longer than 200,000 characters. A side session is a main session to it.
 - **`agent-guard.ps1`** (roster guard, for the `Agent` tool). It denies a launch whose type is not one of the agent
   files in `~/.claude/agents`: a generic agent, a plugin's agent, a launch that names no type, a fork of the session.
   The app's own utilities without a roster equivalent pass. Not seen: agents started by a workflow script or by a
@@ -130,8 +143,12 @@ A guard is a hook: a script Claude Code runs before a tool call (or at session s
 Failure behaviour: the three guards that run before a tool call are registered with `"onFailure": "block"`, so a guard
 that cannot start, ends with an error code or is cut off at its 30-second limit stops the call (Claude Code v2.1.295
 or later; see the [hooks reference](https://code.claude.com/docs/en/hooks)). A guard that runs but cannot read a call
-gives no decision. Each guard is started only for commands that match a filter (the `if` of its registration), which
-keeps every other command free of its start-up time. `rules-check.ps1` compares your `settings.json` with the table
+gives no decision. The device guard and the delete guard are each started once for every Bash or PowerShell command,
+without a filter (`if`), and end without a decision when the command holds none of the words they watch for; that is
+two short process starts per command and never more. (In 1.3.0 each was registered through dozens of filtered
+handlers; a filter is best-effort, and a command that Claude Code could not split, a long one for example, could start
+every handler of its tool at once.)
+`rules-check.ps1` compares your `settings.json` with the table
 of registrations it holds, and `-ExpectedHooks` prints that table as the block to paste. A guard is a backstop, not
 the rule: what it misses is still forbidden.
 
@@ -177,7 +194,7 @@ restoring on a new phone after deletions and a crash mid-write), real use (hardw
 way a user runs them; motion nobody watched is "not watched"), the owner's words (built as meant in daily life, naming
 the reading chosen when there are two) and generated content (a separate native-level review). The device items are
 in `rules/android-ios.md`: device tests (a test that never ran is "not run", never "passing"), crashes (crash records
-read after every install on a real device plus a scripted stress pass; any crash blocks "done"), a real renderer, and shared machines (locks,
+read after every install on a real device plus a scripted stress pass; any crash blocks "done"), the finger test, a real renderer, and shared machines (locks,
 installs only to the locked device by serial). Related delivery rules: build what was approved, user data survives
 every exit (`rules/features-and-screens.md`), a red test never rolls the app back (`rules/builds-and-locks.md`), and
 delivery paths such as reminders and alarms checked where they are set (`rules/android-ios.md`).
@@ -215,19 +232,22 @@ repository for the format).
 `tools/backup.ps1` makes one-file packages of the setup in `Documents\Claude-Backup` and puts one back with
 `-Restore`. The session check refreshes the package when something changed. The package leaves out the login,
 transcripts and secret stores, and replaces secret values in the settings by a marker as far as a tool can tell; it is
-a plain zip, not encrypted, so it does not belong in a cloud folder. The README's "Backup" section and the tool's
-header say what it cannot promise.
+a plain zip, not encrypted, so it does not belong in a cloud folder.
+[Backup: what happens by itself](safety-and-backup.md#backup-what-happens-by-itself) and the tool's header say what it
+cannot promise.
 
 ## Models and effort
 
 Set per agent in its frontmatter, explicitly (only `project-lead` inherits the session's model), and written once
-more in the tiering rule of `rules/lead-team.md`; the rules check compares the two. Defaults: `fable` for
-`security-auditor` and `legal-ip-advisor`; `opus` for code that ships, `code-reviewer`, `devops-engineer` and the
-designers (`ui-ux-architect`, `visual-designer`); `sonnet` for tests, assets, copy, docs, QA, performance, store,
-market, the git gate and the other bench writers. Effort is `high` for every `fable` and `opus` agent and for
-`test-engineer`, `qa-accessibility-lead`, `mobile-store-specialist` and `data-analyst`; `medium` for the rest. The
-lead lowers a tier only for mechanical work a tool proves and raises it for what is costly when wrong; a review never
-runs on a weaker model than the agent that wrote the change. The roster is 1 lead, 11 core writers, 9 core reviewers
+more in the tiering rule of `rules/lead-team.md`; the rules check compares the two. Defaults: `fable` only for
+`security-auditor`; `opus` for code that ships, `code-reviewer`, `devops-engineer` and the designers
+(`ui-ux-architect`, `visual-designer`); `sonnet` for tests, assets, copy, docs, QA, performance, store, market, the git
+gate, `legal-ip-advisor` and the other bench writers. Effort is `xhigh` for `legal-ip-advisor` and `test-engineer`;
+`high` for every `fable` and `opus` agent and for `qa-accessibility-lead`, `mobile-store-specialist` and
+`data-analyst`; `medium` for the rest. The lead lowers a tier only for mechanical work a tool proves, or for a legal or
+security pass over a change that touches no personal data, licence, payment, account, network or storage, and raises it
+for what is costly when wrong, legal decisions included. The `code-reviewer` pass never runs on a weaker model than the
+agent that wrote the change, except for mechanical work a tool proves. The roster is 1 lead, 11 core writers, 9 core reviewers
 and 5 bench writers.
 
 ## Settings watch

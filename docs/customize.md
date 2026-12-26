@@ -2,7 +2,7 @@
 
 English | [Türkçe](customize.tr.md)
 
-You can adapt the copy you download for your own use. The first and intended step is to fill in the **Owner Profile**
+You can adapt the copy you download for your own use. The first and intended step is the **Owner Profile**
 near the top of `CLAUDE.md`. Under the licence (CC BY-ND 4.0) you may not publish a modified version.
 
 ## One thing to know first: every rule sentence is recorded
@@ -21,8 +21,8 @@ The easy way: make the change by telling Claude what you want ("change rule X to
 and pin it"). The lead's own rules (`rules/upkeep.md`) describe these steps. Agent files are not in the inventory; the
 check only compares their model and effort with the tiering rule.
 
-The core has a checked size limit (26,000 characters) and leaves about 400 characters for all six profile values
-together, so keep them and whatever else you add to `CLAUDE.md` short; longer rules belong in a rule file.
+The core has a checked size limit (26,000 characters) and leaves about 150 characters for all six profile values
+together, so keep each value to a few words, and whatever else you add to `CLAUDE.md` short; longer rules belong in a rule file.
 
 ## Owner Profile fields
 
@@ -32,11 +32,17 @@ together, so keep them and whatever else you add to `CLAUDE.md` short; longer ru
 | `{{LANGUAGE}}` | Language of replies, summaries and reports | Turkish |
 | `{{COUNTRY}}`, `{{TIMEZONE}}` | Country and time zone | Türkiye, UTC+3 |
 | `{{LEGAL_MODULES}}` | The legal modules that apply to your projects | Türkiye + EU, or your own country |
-| `{{TEST_DEVICES}}` | Test phones and emulators; which is your daily device; "none" if you have none | Pixel 8 (adb serial number) |
+| `{{TEST_DEVICES}}` | Test phones and emulators; which is your daily device; "none" if you have none | a phone (adb serial number) |
 | `{{IMAGE_TOOL}}` | The tool you use for pictures and videos Claude asks for; "none" if you have none | any image generator you use |
 
-Replace only the `{{...}}` part of each line and keep the rest of the line: the recording step recognises a profile
-line by the words around the value. Step 3 of the README's quick start gives the sentence to tell Claude.
+You do not have to fill these in by hand: at your first session the lead introduces itself, asks your name and what it
+cannot see for itself, writes the values and records them ("First Meeting" in `rules/upkeep.md`;
+[install, step 3](install.md#3-meet-the-lead) says what you will see). If you edit them yourself, replace only the `{{...}}` part of each line and keep the
+rest of the line (the recording step recognises a profile line by the words around the value), keep each value on one
+line with no full stop, backtick or braces inside (a full stop splits the line for the rule inventory), then ask Claude
+to record the profile in the rule inventory and pin it. A value you do not want to give becomes `not given`. If you do
+not want to be asked at all, reword both places that ask: the "First Meeting" line at the top of `CLAUDE.md` and the
+rule in `rules/upkeep.md` (and record the change).
 
 ## Legal module
 
@@ -62,8 +68,9 @@ the prompt only.
 `settings.example.json` holds an optional `permissions` block (`ask` and `deny` lists) and the `hooks` block for the
 guards. Merge them into your own `~/.claude/settings.json`; do not overwrite your file. Delete any permission line you
 do not want, or move it from `deny` to `ask` if you would rather be asked than blocked. For the hooks always take the
-block `rules-check.ps1 -ExpectedHooks` prints for your own folder. See "Quick start" and "Safety settings" in the
-[README](../README.md) and the Claude Code [permissions](https://code.claude.com/docs/en/permissions) and
+block `rules-check.ps1 -ExpectedHooks` prints for your own folder. See
+[install, step 2](install.md#2-switch-the-guards-on-windows), [Safety settings](safety-and-backup.md#safety-settings) and
+the Claude Code [permissions](https://code.claude.com/docs/en/permissions) and
 [hooks](https://code.claude.com/docs/en/hooks) documentation.
 
 - **Folders the delete guard also protects:** write one path per line into `~/.claude/protected-folders.txt` (a folder,
@@ -80,13 +87,15 @@ A few rules reflect how the original owner likes to work; change them for your o
 - **Plain Words, No Code** (`CLAUDE.md` section 1): reword it if you read code.
 - **Deletions Decided by the Lead** (`CLAUDE.md` section 2): agents list, the lead decides and tells you in one line.
   Reword it if you want to approve every deletion yourself.
-- **Model names** (the agents' frontmatter and the tiering rule in `rules/lead-team.md`): `security-auditor` and
-  `legal-ip-advisor` use the model name `fable`. If your Claude Code has no such model, change `model: fable` to
-  `model: opus` in both agent files **and** move the two names in the tiering rule's "Defaults" sentence, then record
-  it; the rules check compares the two places and does not accept `inherit` for an agent other than `project-lead`.
+- **Model names** (the agents' frontmatter and the tiering rule in `rules/lead-team.md`): only
+  `security-auditor` uses the model name `fable`. If your Claude Code has no such model, change `model: fable` to
+  `model: opus` in `agents/security-auditor.md` **and** move that one name in the tiering rule's "Defaults" sentence,
+  then record it; the rules check compares the two places and does not accept `inherit` for an agent other than `project-lead`.
 - **No lawyer referrals** (`rules/legal-licences.md`, `agents/legal-ip-advisor.md`): reword it if you want agents to
   say when a qualified person should decide.
-- **The backup at session start:** see "Backup" in the README before you register the session check.
+- **The backup at session start:** read
+  [Backup: what happens by itself](safety-and-backup.md#backup-what-happens-by-itself) before you register the session
+  check.
 - **Post-Quantum Encryption by Default** (`rules/encryption.md`) and the **skills and plugins compatibility map**
   (`rules/skills-plugins.md`) are general; keep them unless a project has a reason not to.
 

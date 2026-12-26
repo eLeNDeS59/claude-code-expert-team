@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="t d">
+<title id="t">Claude Code Expert Team: Plain words in. Expert work out.</title>
+<desc id="d">An arched gate built from 25 stones, one for each specialist, in three rings: 11 writers, 9 reviewers and 5 bench writers. It rests on four shield-shaped guards. In the lit opening stands the lead, holding a written brief. A speech bubble with a scribble sends a dotted path to the gate.</desc>
+<!-- Original artwork, drawn for this repository. No bitmap, no external font, no third-party mark. -->
+<rect width="1280" height="640" fill="#0F3239"/>
+<rect y="540" width="1280" height="100" fill="#0A252B"/>
+<defs><linearGradient id="light" x2="0" y2="1"><stop stop-color="#F6BC45" stop-opacity=".55"/><stop offset="1" stop-color="#F6BC45" stop-opacity=".06"/></linearGradient></defs>
+<!-- Light falling through the gate -->
+<path d="M788 540h236l96 100H692z" fill="url(#light)"/>
+<!-- The opening -->
+<path d="M788 540V400a118 118 0 0 1 236 0v140z" fill="#F6BC45"/>
+<!-- Writers: 11 -->
+<g fill="#3FA39B">
+<path d="M584 400A322 322 0 0 1 596.3 311.7L655.8 329.2A260 260 0 0 0 646 400z"/>
+<path d="M597.8 306.9A322 322 0 0 1 633.8 228L685.9 261.5A260 260 0 0 0 657.2 324.4z"/>
+<path d="M636.5 223.8A322 322 0 0 1 693.3 158.3L733.9 205.2A260 260 0 0 0 688.6 257.3z"/>
+<path d="M697 155A322 322 0 0 1 770 108.1L795.7 164.5A260 260 0 0 0 737.6 201.9z"/>
+<path d="M774.5 106.1A322 322 0 0 1 857.7 81.6L866.5 143A260 260 0 0 0 800.3 162.5z"/>
+<path d="M862.7 80.9A322 322 0 0 1 949.3 80.9L940.5 142.3A260 260 0 0 0 871.5 142.3z"/>
+<path d="M954.3 81.6A322 322 0 0 1 1037.5 106.1L1011.7 162.5A260 260 0 0 0 945.5 143z"/>
+<path d="M1042 108.1A322 322 0 0 1 1115 155L1074.4 201.9A260 260 0 0 0 1016.3 164.5z"/>
+<path d="M1118.7 158.3A322 322 0 0 1 1175.5 223.8L1123.4 257.3A260 260 0 0 0 1078.1 205.2z"/>
+<path d="M1178.2 228A322 322 0 0 1 1214.2 306.9L1154.8 324.4A260 260 0 0 0 1126.1 261.5z"/>
+<path d="M1215.7 311.7A322 322 0 0 1 1228 400L1166 400A260 260 0 0 0 1156.2 329.2z"/>
+</g>
+<g fill="none" stroke="#0B262C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(598.8 339.4) scale(1.6)"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/></g>
+<g transform="translate(622.1 259.9) scale(1.6)"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.200h2"/></g>
+<g transform="translate(666.9 190.2) scale(1.6)"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M17.7 11v2"/></g>
+<g transform="translate(729.5 136) scale(1.6)"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-5 5.5-5 12.5 0 18M12 3c5 5.5 5 12.5 0 18"/></g>
+<g transform="translate(804.8 101.6) scale(1.6)"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.500h2M7 16.500h2"/></g>
+<g transform="translate(886.8 89.8) scale(1.6)"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9.5 6V3M14.5 6V3M9.5 21v-3M14.5 21v-3M6 9.500H3M6 14.500H3M21 9.500h-3M21 14.500h-3M10.5 12h3"/></g>
+<g transform="translate(968.8 101.6) scale(1.6)"><path d="M9 3h6M10 3v6L4.5 18.500A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.500L14 9V3M7.5 15h9"/></g>
+<g transform="translate(1044.1 136) scale(1.6)"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.500v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></g>
+<g transform="translate(1106.7 190.2) scale(1.6)"><path d="M3 4h11v8H8l-3 3v-3H3zM17 9h4v8h-2v3l-3-3h-5v-2"/></g>
+<g transform="translate(1151.5 259.9) scale(1.6)"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8.5 13h7M8.5 17h5"/></g>
+<g transform="translate(1174.8 339.4) scale(1.6)"><path d="M20 11a8 8 0 0 0-14.5-3.500L4 9.500M4 4.500v5h5M4 13a8 8 0 0 0 14.5 3.500l1.5-2M20 19.500v-5h-5"/></g>
+</g>
+<!-- Reviewers: 9 -->
+<g fill="#9CD3C1">
+<path d="M652 400A254 254 0 0 1 666.5 315.5L724.7 336.7A192 192 0 0 0 714 400z"/>
+<path d="M668.2 310.8A254 254 0 0 1 709.8 238.7L757.3 278.5A192 192 0 0 0 726.4 332z"/>
+<path d="M713 234.8A254 254 0 0 1 776.8 181.3L807.8 235A192 192 0 0 0 760.5 274.7z"/>
+<path d="M781.2 178.8A254 254 0 0 1 859.4 150.3L870.2 211.4A192 192 0 0 0 812.2 232.5z"/>
+<path d="M864.4 149.4A254 254 0 0 1 947.6 149.4L936.9 210.5A192 192 0 0 0 875.1 210.5z"/>
+<path d="M952.6 150.3A254 254 0 0 1 1030.8 178.8L999.8 232.5A192 192 0 0 0 941.8 211.4z"/>
+<path d="M1035.2 181.3A254 254 0 0 1 1099 234.8L1051.5 274.7A192 192 0 0 0 1004.2 235z"/>
+<path d="M1102.2 238.7A254 254 0 0 1 1143.8 310.8L1085.6 332A192 192 0 0 0 1054.7 278.5z"/>
+<path d="M1145.5 315.5A254 254 0 0 1 1160 400L1098 400A192 192 0 0 0 1087.3 336.7z"/>
+</g>
+<g fill="none" stroke="#0B262C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(667.2 342.1) scale(1.6)"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13.5 4l-3 16"/></g>
+<g transform="translate(693.7 269.3) scale(1.6)"><path d="M2 12c5.5-8 14.5-8 20 0-5.5 8-14.5 8-20 0z"/><circle cx="12" cy="12" r="3"/></g>
+<g transform="translate(743.5 210) scale(1.6)"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11"/></g>
+<g transform="translate(810.5 171.2) scale(1.6)"><path d="M12 3v18M7 21h10M4 6h16M5 6l-3 7h6zM19 6l-3 7h6z"/></g>
+<g transform="translate(886.8 157.8) scale(1.6)"><path d="M4.5 19a9.5 9.5 0 1 1 15 0M12 14l4-5"/><circle cx="12" cy="14" r="1.5"/></g>
+<g transform="translate(963.1 171.2) scale(1.6)"><path d="M4 8h16l1 13H3zM8 11V7a4 4 0 0 1 8 0v4"/></g>
+<g transform="translate(1030.1 210) scale(1.6)"><circle cx="10" cy="10" r="7"/><path d="M15.2 15.200L21 21"/></g>
+<g transform="translate(1079.9 269.3) scale(1.6)"><path d="M3 18l6-6 4 4 8-9M15 7h6v6"/></g>
+<g transform="translate(1106.4 342.1) scale(1.6)"><path d="M3 4h9l9 9-8 8-9-9z"/><circle cx="8" cy="8.5" r="1.3"/></g>
+</g>
+<!-- Bench writers: 5 -->
+<g fill="#DDEFE2">
+<path d="M720 400A186 186 0 0 1 754.1 292.7L804.2 329.2A124 124 0 0 0 782 400z"/>
+<path d="M757 288.7A186 186 0 0 1 846.2 223.9L865.3 282.9A124 124 0 0 0 807.2 325.1z"/>
+<path d="M850.9 222.3A186 186 0 0 1 961.1 222.3L941.9 281.3A124 124 0 0 0 870.1 281.3z"/>
+<path d="M965.8 223.9A186 186 0 0 1 1055 288.7L1004.8 325.1A124 124 0 0 0 946.7 282.9z"/>
+<path d="M1057.9 292.7A186 186 0 0 1 1092 400L1030 400A124 124 0 0 0 1007.8 329.2z"/>
+</g>
+<g fill="none" stroke="#0B262C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(739.4 332.9) scale(1.6)"><path d="M4 20l1-5L16.5 3.500l4 4L9 19zM14 6l4 4"/></g>
+<g transform="translate(795.7 255.4) scale(1.6)"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M10 9v6l5-3z"/></g>
+<g transform="translate(886.8 225.8) scale(1.6)"><rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M8 10v5M5.5 12.500h5M15 14h.1M18 11h.1"/></g>
+<g transform="translate(977.9 255.4) scale(1.6)"><path d="M12 3c4 5 6.5 8 6.5 11.500a6.5 6.5 0 0 1-13 0C5.5 11 8 8 12 3zM9 15a3 3 0 0 0 3 3"/></g>
+<g transform="translate(1034.2 332.9) scale(1.6)"><path d="M3 21h18M6 21v-7M12 21V4M18 21V10"/></g>
+</g>
+<!-- Guards: 4, carrying the gate -->
+<g transform="translate(584 406)"><path d="M0 0h96v70c0 31-20 52-48 64C20 122 0 101 0 70z" fill="#FFF6E0"/><path d="M10 10h76v59c0 25-15 42-38 53C25 111 10 94 10 69z" fill="none" stroke="#0B262C" stroke-width="3"/><rect x="20" y="36" width="56" height="24" rx="12" fill="#0B262C"/><circle cx="36" cy="48" r="5" fill="#F6BC45"/><circle cx="60" cy="48" r="5" fill="#F6BC45"/><path d="M38 76v14M48 76v20M58 76v14" stroke="#0B262C" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="translate(686 406)"><path d="M0 0h96v70c0 31-20 52-48 64C20 122 0 101 0 70z" fill="#FFF6E0"/><path d="M10 10h76v59c0 25-15 42-38 53C25 111 10 94 10 69z" fill="none" stroke="#0B262C" stroke-width="3"/><rect x="20" y="36" width="56" height="24" rx="12" fill="#0B262C"/><circle cx="36" cy="48" r="5" fill="#F6BC45"/><circle cx="60" cy="48" r="5" fill="#F6BC45"/><path d="M38 76v14M48 76v20M58 76v14" stroke="#0B262C" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="translate(1030 406)"><path d="M0 0h96v70c0 31-20 52-48 64C20 122 0 101 0 70z" fill="#FFF6E0"/><path d="M10 10h76v59c0 25-15 42-38 53C25 111 10 94 10 69z" fill="none" stroke="#0B262C" stroke-width="3"/><rect x="20" y="36" width="56" height="24" rx="12" fill="#0B262C"/><circle cx="36" cy="48" r="5" fill="#F6BC45"/><circle cx="60" cy="48" r="5" fill="#F6BC45"/><path d="M38 76v14M48 76v20M58 76v14" stroke="#0B262C" stroke-width="4" stroke-linecap="round"/></g>
+<g transform="translate(1132 406)"><path d="M0 0h96v70c0 31-20 52-48 64C20 122 0 101 0 70z" fill="#FFF6E0"/><path d="M10 10h76v59c0 25-15 42-38 53C25 111 10 94 10 69z" fill="none" stroke="#0B262C" stroke-width="3"/><rect x="20" y="36" width="56" height="24" rx="12" fill="#0B262C"/><circle cx="36" cy="48" r="5" fill="#F6BC45"/><circle cx="60" cy="48" r="5" fill="#F6BC45"/><path d="M38 76v14M48 76v20M58 76v14" stroke="#0B262C" stroke-width="4" stroke-linecap="round"/></g>
+<!-- The lead, with the brief -->
+<g fill="#0B262C"><circle cx="906" cy="366" r="33"/><path d="M844 540v-66c0-38 26-62 62-62s62 24 62 62v66z"/></g>
+<rect x="873" y="450" width="66" height="78" rx="5" fill="#FFF6E0"/>
+<path d="M885 468h42M885 482h42M885 496h42M885 510h24" stroke="#0B262C" stroke-width="4" stroke-linecap="round"/>
+<!-- Plain words on their way in -->
+<path d="M88 426h132a16 16 0 0 1 16 16v50a16 16 0 0 1-16 16H128l-24 22v-22H88a16 16 0 0 1-16-16v-50a16 16 0 0 1 16-16z" fill="#F6BC45"/>
+<path d="M96 472c8-22 20-22 20-4s12 16 18-2 18-18 18 0 12 18 18 2 16-14 18 2 10 8 22-4" fill="none" stroke="#0B262C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M262 467H564" fill="none" stroke="#F6BC45" stroke-width="6" stroke-linecap="round" stroke-dasharray="0 18.2"/>
+<g font-family="'Segoe UI',system-ui,-apple-system,Roboto,'Helvetica Neue',Ubuntu,'Noto Sans',Arial,sans-serif" fill="#FFF6E0">
+<text x="70" y="178" font-size="84" font-weight="700" textLength="494" lengthAdjust="spacingAndGlyphs">Claude Code</text>
+<text x="70" y="270" font-size="84" font-weight="700" textLength="490" lengthAdjust="spacingAndGlyphs">Expert Team</text>
+<text x="72" y="344" font-size="33" font-weight="600" fill="#F6BC45" textLength="474" lengthAdjust="spacingAndGlyphs">Plain words in. Expert work out.</text>
+</g>
+</svg>
