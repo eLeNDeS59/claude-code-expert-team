@@ -7,9 +7,9 @@
 Sade sözlerle uygulama ve web sitesi yapmak için hazır bir CLAUDE.md, 26 Claude Code alt ajanı (subagent) ve 4 bekçi kancası (guard hook).
 
 [![Lisans: CC BY-ND 4.0](https://img.shields.io/badge/License-CC%20BY--ND%204.0-lightgrey.svg)](LICENSE)
-[![Sürüm 1.4.0](https://img.shields.io/badge/version-1.4.0-blue.svg)](CHANGELOG.md)
+[![Sürüm 1.5.0](https://img.shields.io/badge/version-1.5.0-blue.svg)](CHANGELOG.md)
 [![26 ajan](https://img.shields.io/badge/agents-26-6f42c1.svg)](docs/team.tr.md)
-[![11 kural dosyası](https://img.shields.io/badge/rule%20files-11-6f42c1.svg)](rules)
+[![12 kural dosyası](https://img.shields.io/badge/rule%20files-12-6f42c1.svg)](rules)
 [![4 bekçi](https://img.shields.io/badge/guards-4-6f42c1.svg)](docs/guards.tr.md)
 [![Bekçiler ve araçlar: Windows ve PowerShell 7](https://img.shields.io/badge/guards%20%26%20tools-Windows%20%2B%20PowerShell%207-0078d4.svg)](docs/install.tr.md#gerekenler)
 
@@ -36,7 +36,17 @@ ajanlar ve küçük bekçi betikleri klasörüdür.
 | **Sürpriz faturalar.** Ücretsiz plan bir gün faturaya dönüşür. | Para yazabilecek bir hizmet bağlanmadan önce aylık tahmini ve en fazla ne kaybedebileceğini duyarsın, lider de onayını bekler. Tavan yoksa bunu açıkça söyler. ([kural](rules/paid-services.md)) |
 | **Bitmemiş "bitti".** | Her "bitti" kanıtıyla gelir. İşi yapmayan bir ajan önce gerçek sonuca bakar ve rapor, kimsenin neyi kontrol etmediğini söyler. ([kural](rules/features-and-screens.md)) |
 | **Her seferinde "Harika fikir!"** | İş başlamadan dürüst bir görüş: iyi mi, orta mı, zayıf mı; neden; en büyük risk; varsa daha iyi bir yol. Seçim yine sende. ([kural](CLAUDE.md)) |
+| **"Ben öyle demedim."** Birkaç kelimeyle anlatırsın, en basit hâli yapılır, üç kez düzeltirsin. | Bir şey yapılmadan önce lider ne demek istediğini bir uzman gibi çözer, varsayılan olarak asla en basit hâlinden başlamaz ve anladığını tek sade satırda sana geri söyler. Ardından küçük işe hemen devam eder; onu durdurabilirsin. ([kural](rules/lead-brief.md)) |
 | **Yalnız tek telefonda düzgün görünen uygulama.** | Her mobil uygulama, oyun ya da kitap ilk taslağından itibaren telefona, tablete ve katlanabilir cihaza birlikte göre tasarlanır. ([kural](rules/android-ios.md)) |
+
+### 1.5.0'da yeni
+
+- **Uzman gibi anlar.** Her istekte, en küçüğünde bile, bir şey yapılmadan ya da değiştirilmeden önce sekiz kısa adım:
+  sözlerinin ardındaki amaç, neyi kastettiğin, işin meslekteki adı, kastettiğin seviye, iki anlam arasında seçim,
+  "bitti"nin ne demek olduğu, iş için en iyi araç ve hepsini sana geri söyleyen tek sade satır.
+- **Liderin kendi önerileri.** Lider kimsenin istemediği ama eksik olan bir özellik gördüğünde, yalnızca o zaman, en
+  fazla üç numaralı öneri sunar; her birinde ne kazanacağın ve kabaca ne kadar süreceği yazar. "1 ve 3", "hepsi" ya
+  da "hiçbiri" demen yeter. Sen seçmeden hiçbiri yapılmaz.
 
 ### 1.4.0'da ayrıca yeni
 
@@ -179,8 +189,8 @@ Neyi kapsadıkları ve neye söz veremeyecekleri: [docs/safety-and-backup.tr.md]
 
 ## Durum
 
-- Sürüm 1.4.0. Betikler kural metninin bozulmadığını denetler ve bekçileri test eder; gerisini incelemeler okur.
-- Bazı kurallar bu sürümde yeni ve henüz canlı bir projede denenmedi.
+- Sürüm 1.5.0. Betikler kural metninin bozulmadığını denetler ve bekçileri test eder; gerisini incelemeler okur.
+- 1.4.0 ve 1.5.0 ile gelen kuralları, onları yazmayan ajanlar inceledi; ama bu kurallar henüz canlı bir projede denenmedi.
 - Kurallar bir modelin okuduğu talimatlardır. İyi iş çıkma olasılığını artırır; garanti etmez. Raporları okumayı
   sürdür.
 

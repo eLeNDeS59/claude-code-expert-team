@@ -9,12 +9,12 @@ English | [Türkçe](how-it-works.tr.md)
   watch. It is kept short on purpose (the rules check holds it under 26,000 characters), because every session and
   every sub-agent loads all of it every time. A project can add its own `CLAUDE.md`; where the two differ, the
   stricter rule wins.
-- **`rules/*.md`** go to `~/.claude/rules/`. Eleven rule files that bind exactly like the core but load only where they
+- **`rules/*.md`** go to `~/.claude/rules/`. Twelve rule files that bind exactly like the core but load only where they
   apply: `android-ios.md`, `web-php.md`, `builds-and-locks.md`, `copies-and-claims.md`, `features-and-screens.md`,
-  `legal-licences.md`, `paid-services.md`, `encryption.md`, `lead-team.md`, `skills-plugins.md` and `upkeep.md`. Each
+  `legal-licences.md`, `paid-services.md`, `encryption.md`, `lead-brief.md`, `lead-team.md`, `skills-plugins.md` and `upkeep.md`. Each
   starts with a `paths:` list; Claude Code loads the file by itself when a session reads or edits a matching file in its
   working folder. The table at the top of the core names, for each kind of work, the rule file to read first when it was
-  not loaded. Three of them (`lead-team.md`, `skills-plugins.md`, `upkeep.md`) are marked "read it" there: they are read
+  not loaded. Four of them (`lead-brief.md`, `lead-team.md`, `skills-plugins.md`, `upkeep.md`) are marked "read it" there: they are read
   on demand.
 - **`agents/*.md`** go to `~/.claude/agents/`. Each file has a frontmatter block (`name`, `description`, `tools`,
   `model`, `effort`) and a short body with that agent's rules. The files are short on purpose: sub-agents load
@@ -44,9 +44,11 @@ The guards and tools are PowerShell 7 scripts, written for and tested on Windows
 
 ## The flow of a task
 
-1. **Expert brief.** `project-lead` turns your everyday words into the brief a top specialist would write: goal,
-   standards by name, acceptance criteria, edge cases, what not to do. Big work first gets a two-to-three-line
-   "here is how I understood it" in your language.
+1. **Expert brief** (`rules/lead-brief.md`). For every request, the smallest too, `project-lead` turns your everyday
+   words into the brief a top specialist would write, in eight steps: the goal, what you mean, standards by name, the
+   level (never the simplest version by default), a choice between two readings, what "done" means, the best tool, and
+   one plain line that says it back in your language ("here is how I understood it"). Small work and bug fixes then go
+   on at once; a Medium new feature and all Big work wait for your yes to the plan.
 2. **Sizing** (`rules/lead-team.md`). Small (a few files): the lead writes it and one reviewer checks. Medium: one
    writer and one or two reviewers, tests and review at the same time, at most 3 rounds. Big: research, plan with
    wireframe, your yes, then writer/reviewer pairs, at most 3 rounds. Only blocker or major findings start another
@@ -95,7 +97,7 @@ out to touch more than what is shown leaves the fast lane and is sized again.
 ## Rule files and the rule inventory
 
 The single rules file grew until every session paid for all of it. It was split: the core keeps what everyone needs
-every time, and eleven rule files hold the rest (`paid-services.md` is the newest). The risk of a
+every time, and twelve rule files hold the rest (`lead-brief.md` is the newest). The risk of a
 split is that a rule gets lost, doubled or quietly changed on the way. The inventory answers that risk:
 
 - `tools/rules-inventory.json` has one numbered entry for every sentence, table row, heading and `paths:` list of the

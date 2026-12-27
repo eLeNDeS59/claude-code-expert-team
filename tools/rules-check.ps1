@@ -578,7 +578,7 @@ if (-not (Test-Path -LiteralPath $inventoryTool -PathType Leaf)) { $problems.Add
 # rewording and removal. Whatever is added, reworded, moved, retired, deleted or typed in by hand shows at the next check,
 # at every session start, until the lead puts the new line here (rules-inventory.ps1 -Pin prints it): a recorded change
 # is therefore seen, not only stored.
-$inventoryAnchor = @{ Count = 520; Sha256 = '0899D008FB6460741671136B9F53A3EA5AC873B69B33F7C0F0B8B80BA87F4C6F'; Set = '2026-12-26' }
+$inventoryAnchor = @{ Count = 573; Sha256 = 'EAB8C7F396C46A49BBF48AAF901ED2E0366ACDD21F2E366F02B7BA03D63DE714'; Set = '2026-12-27' }
 $inventoryPath = Join-Path $Root 'tools\rules-inventory.json'
 if (Test-Path -LiteralPath $inventoryPath -PathType Leaf) {
     try {

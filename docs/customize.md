@@ -21,7 +21,7 @@ The easy way: make the change by telling Claude what you want ("change rule X to
 and pin it"). The lead's own rules (`rules/upkeep.md`) describe these steps. Agent files are not in the inventory; the
 check only compares their model and effort with the tiering rule.
 
-The core has a checked size limit (26,000 characters) and leaves about 150 characters for all six profile values
+The core has a checked size limit (26,000 characters) and leaves about 120 characters for all six profile values
 together, so keep each value to a few words, and whatever else you add to `CLAUDE.md` short; longer rules belong in a rule file.
 
 ## Owner Profile fields

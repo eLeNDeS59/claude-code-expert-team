@@ -7,7 +7,7 @@ English | [Türkçe](features.tr.md)
 **Turn plain requests into expert-quality work: a constitution, a team of 26 agents and four automatic guards for Claude
 Code.**
 
-This repository holds one global `CLAUDE.md` (the core rules Claude follows in every project), 11 rule files that
+This repository holds one global `CLAUDE.md` (the core rules Claude follows in every project), 12 rule files that
 load only where they apply (`rules/`), 26 sub-agent definitions (`agents/`), four guard scripts with their tests
 (`hooks/`) and the tools the rules name (`tools/`: a shared lock, a rules check with a rule inventory, a backup, an
 environment check and two helpers).
@@ -18,6 +18,28 @@ You should not need to know a field's vocabulary to get an expert's result. You 
 need the privacy text"; the lead agent turns that into the brief a top specialist would write (standards by name,
 acceptance criteria, edge cases, what not to do), picks writers and reviewers, and checks the real output before you
 ever see it. The rules were written by one developer for their own daily work and are shared as they are.
+
+## New in 1.5.0
+
+- **Understood like a specialist** (`rules/lead-brief.md`, the 12th rule file): for every request, the smallest too, the
+  lead settles eight steps before anything is made or changed. It finds the goal behind your words, opens the thing you
+  mean and looks at it as you see it (a complaint about a fault or about speed is reproduced or measured first), names it
+  as a specialist would, and fixes the level: never the simplest version by default, and honest about where this PC, the
+  tools or the time fall short. Where your words allow two readings it chooses the everyday one and tells you; it asks
+  only when nothing makes one reading likelier or a wrong guess would be costly, as one question with numbered choices and
+  its recommendation first. Facts only you know (names, prices, dates) are never made up. It writes down how the work
+  will count as done, with at least one check you can make yourself without code, picks the best tool for the job
+  instead of the first one, and then says it all back in one plain line per wish, before the work and never only in the
+  final report. Small work and bug fixes go on at once (you can stop them); a Medium new feature and all Big work wait
+  for your yes to the plan. When you have to say "I did not mean that", it counts as the team's mistake; after a second
+  miss on one request nothing more is built until you have said yes to an example.
+- **The lead's own ideas** (`rules/lead-brief.md`): once the lead understands your project, whenever it sees a feature
+  missing that nobody asked for, and only then, it offers at most three numbered ideas, the most useful first. Each one
+  says what you would gain, what a user runs into without it, roughly how long until you can try it and, if there is
+  any, what it would cost, what data would leave the device or what the law would ask. You answer "1 and 3", "all" or
+  "none"; nothing is built before you pick it. At most one list a working day, it never holds up the work you asked
+  for, and an idea you passed over is not offered again unless you ask or the reason you passed it over is gone. A bug, a security or data-loss hole, and
+  whatever the asked work needs to be complete are not ideas: they are done without asking.
 
 ## New in 1.4.0
 
@@ -49,8 +71,8 @@ ever see it. The rules were written by one developer for their own daily work an
 
 ## All features
 
-- **Expert brief:** your everyday words become a specialist's brief before any agent starts (`CLAUDE.md` section 3, step 1).
-- **A short core and 11 rule files:** `CLAUDE.md` holds only what every session and every sub-agent needs every time (it has a size limit that is checked). Everything else lives in `rules/` and loads by itself only when a matching file is opened: Android and iOS, web and PHP, builds and locks, copies and claims, features and screens, legal and licences, paid services, encryption, the lead's team rules, skills and plugins, upkeep. A table at the top of the core says which file to read before which work.
+- **Expert brief:** your everyday words become a specialist's brief before any agent starts, for the smallest job too, by the eight steps of `rules/lead-brief.md` (`CLAUDE.md` section 3, step 1).
+- **A short core and 12 rule files:** `CLAUDE.md` holds only what every session and every sub-agent needs every time (it has a size limit that is checked). Everything else lives in `rules/` and loads by itself only when a matching file is opened: Android and iOS, web and PHP, builds and locks, copies and claims, features and screens, legal and licences, paid services, encryption, the lead's brief and ideas, the lead's team rules, skills and plugins, upkeep. A table at the top of the core says which file to read before which work.
 - **Rule inventory:** every sentence, table row and heading of the core and the rule files has a numbered entry. A sentence that is lost, doubled, moved or changed without a record makes the rules check fail at the next session start, so the rules cannot erode unseen.
 - **Four automatic guards** (hooks: three run before a tool call, one at session start): a device and build guard, a roster guard, a delete guard and a session check. They stop what an agent may forget; see [The four guards](guards.md) for what each one stops and what it does **not** see.
 - **Working Discipline:** one shared block in `CLAUDE.md` section 4 that every agent follows (agents load `CLAUDE.md` themselves, so the agent files stay short): better the brief, fix what you find on the way, time limits and honest status, stay in scope, consistency, know your limits, sources first, no bad work or wasted quota.

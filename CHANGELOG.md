@@ -1,5 +1,47 @@
 # Changelog
 
+## 1.5.0 - 2026-12-27
+
+- **Understood like a specialist.** New rule file `rules/lead-brief.md` (the 12th): for every request, the smallest
+  too, of every kind (an app, a site, a game, a text, a picture, a video, data), the lead settles eight steps before
+  anything is made or changed. (1) The goal behind your words. (2) It opens the thing you mean and looks at it as you
+  see it; a complaint about a fault or about speed is reproduced or measured first, and one that cannot be is reported
+  as probably fixed, never as fixed. (3) It names the work as a specialist would and checks what a specialist checks
+  untold; what is more than the request is offered, not built. (4) The level: never the simplest version by default,
+  honest about where this PC, the tools or the time fall short, and asked first when your words leave it open and
+  the levels differ much in time or cost.
+  (5) Where two readings are possible it chooses the everyday one and names it; it asks only when nothing makes one
+  likelier or a wrong guess would be costly (one question, numbered choices, its recommendation first). Facts only you
+  know are never made up, and a matter of taste gets two or three drafts instead of a question. (6) "Done" is written
+  as yes-or-no checks, at least one that you can make yourself without code. (7) The best means, not the first: where
+  the project has no tool for the job yet, at least two are compared; what is weak or missing is added from official
+  sources within the standing approval (for a Medium or Big new feature only after your yes to the plan), and a tool
+  that needs your login, payment, licence or a security change, sends project data
+  outside or can cost money is recommended in one line and waits for your yes. (8) It says it all back in one plain
+  line per wish, in your language, before the work and never only in the final report. Small work and bug fixes then
+  go on at once (you can stop them); a Medium new feature and all Big work wait for your yes to the plan.
+- **A misreading is the team's mistake.** When you have to say "I did not mean that", the lead tells you in one plain
+  line what it had understood, repairs it and records which step was skipped or too weak. After a second miss on one
+  request nothing more is built until you have said yes to an example.
+- **The lead's own ideas** (`rules/lead-brief.md`): once the lead understands a project, whenever it sees a feature
+  missing that nobody asked for, and only then, it offers at most three numbered ideas, the most useful first, each
+  with what you would gain, what a user runs into without it, roughly how long until you can try it and, if there is
+  any, the cost, the data that would leave the device or what the law would ask. It names the one it would start with;
+  "1 and 3", "all" or "none" is a full answer. Nothing is built before you pick it, at most one list comes on a
+  working day, it never holds up the work you asked for, and every offer is kept in the project's open-work file so
+  that no idea is offered again unless you ask or the reason you passed it over is gone. A bug, a security or data-loss hole in what is already built, and what the asked work
+  needs to be complete are not ideas: they are done without asking.
+- **Around them:** the core's Section 3 step 1 is now a short pointer to the new file (its list of what a brief covers
+  moved into steps 3 and 6 there), the core's table has a row for it, and "Top Tier" says that a missing feature is not
+  built but offered by the lead. The Five-Layer self-review (`rules/features-and-screens.md`) no longer adds "up to 3
+  improvement ideas" to every delivery; ideas now come only by the rule above. `rules/skills-plugins.md` says plainly
+  that Small work skips the planning skills and the approval gate, never the eight steps. `agents/project-lead.md`
+  points to the new file. The rule inventory now has 573 numbered entries, 570 of them live (3 are retired).
+  **When you update:** copy `rules/lead-brief.md` into `~/.claude/rules/` together with the changed files, then start
+  a new session; rules count only in sessions started after the change.
+- **Not tried in a live project yet.** Both rules were reviewed in three rounds by agents that did not write them
+  (consistency, the owner's seat, a stress test of the steps); nobody has used them in a real project so far.
+
 ## 1.4.0 - 2026-12-26
 
 - **First meeting.** The published `CLAUDE.md` holds nobody's name. While the Owner Profile still holds a `{{...}}`

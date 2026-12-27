@@ -7,7 +7,7 @@
 **Sade istekleri uzman kalitesinde işe çevir: Claude Code için bir anayasa, 26 ajanlık ekip ve dört otomatik bekçi.**
 
 Bu depoda tek bir genel `CLAUDE.md` (Claude'un her projede uyduğu çekirdek kurallar), yalnız gerektiği yerde yüklenen
-11 kural dosyası (`rules/`), 26 alt ajan tanımı (`agents/`), testleriyle birlikte dört bekçi betiği (`hooks/`) ve
+12 kural dosyası (`rules/`), 26 alt ajan tanımı (`agents/`), testleriyle birlikte dört bekçi betiği (`hooks/`) ve
 kuralların adını andığı araçlar (`tools/`: ortak kilit, kural dökümüyle birlikte kural denetimi, yedekleme, ortam
 kontrolü ve iki yardımcı) var.
 
@@ -17,6 +17,28 @@ Uzman sonucu almak için alanın terimlerini bilmen gerekmemeli. "Bu ekran daha 
 lazım" dersin; lider ajan bunu bir üst düzey uzmanın yazacağı brife çevirir (standartlar adıyla, kabul ölçütleri,
 uç durumlar, yapılmayacaklar), yazar ve inceleyenleri seçer, sen görmeden önce gerçek çıktıyı kontrol eder. Kurallar
 bir geliştiricinin kendi günlük işi için yazıldı ve olduğu gibi paylaşılıyor.
+
+## 1.5.0'da yeni
+
+- **Uzman gibi anlar** (`rules/lead-brief.md`, 12. kural dosyası): her istekte, en küçüğünde bile, lider bir şey
+  yapılmadan ya da değiştirilmeden önce sekiz adımı tamamlar. Sözlerinin ardındaki amacı bulur, kastettiğin şeyi açıp
+  senin gördüğün gibi bakar (bir hata ya da yavaşlık şikâyeti önce yeniden üretilir ya da ölçülür), işi bir uzmanın
+  koyacağı adla adlandırır ve seviyeyi belirler: varsayılan asla en basit hâl değildir; bu bilgisayarın, araçların ya da
+  zamanın nerede yetmediğini dürüstçe söyler. Sözlerin iki anlama geliyorsa gündelik olanı seçer ve sana söyler; yalnız
+  iki anlamdan birini daha olası kılan hiçbir şey yoksa ya da yanlış tahmin pahalıya patlayacaksa sorar: tek soru, numaralı şıklar, kendi önerisi başta.
+  Yalnız senin bildiğin şeyleri (adlar, fiyatlar, tarihler) asla uydurmaz. İşin neyle bitmiş sayılacağını yazar; en az
+  bir kontrolü sen kod bilmeden yapabilirsin. İlk akla gelen aracı değil, iş için en iyisini seçer. Sonra hepsini her
+  isteğin için tek sade satırda geri söyler: işten önce, asla yalnız son raporda değil. Küçük işlerde ve hata düzeltmelerinde hemen
+  devam eder (durdurabilirsin); orta boy yeni bir özellik ve bütün büyük işler plana vereceğin onayı bekler. "Ben öyle
+  demedim" demek zorunda kalırsan bu, ekibin hatası sayılır; aynı istekte ikinci kez yanlış anlaşılırsan, sen bir örneğe "evet"
+  diyene kadar başka bir şey yapılmaz.
+- **Liderin kendi önerileri** (`rules/lead-brief.md`): lider projeni anladıktan sonra, kimsenin istemediği ama eksik
+  olan bir özellik gördüğünde, yalnızca o zaman, en yararlısı başta olmak üzere en fazla üç numaralı öneri sunar. Her
+  biri ne kazanacağını, onsuz kullanıcının neyle karşılaşacağını, kabaca ne kadar sürede deneyebileceğini
+  ve varsa neye mal olacağını, cihazdan hangi verinin çıkacağını ya da yasanın ne isteyeceğini söyler. "1 ve 3", "hepsi" ya da "hiçbiri"
+  demen yeter; sen seçmeden hiçbiri yapılmaz. Bir iş gününde en fazla bir liste gelir, istediğin işi asla bekletmez ve
+  geçtiğin bir öneri, sen istemedikçe ya da geçme nedenin ortadan kalkmadıkça yeniden sunulmaz. Hata, güvenlik ya da veri kaybı açığı ve istenen işin tamam
+  olması için gereken her şey öneri değildir: sorulmadan yapılır.
 
 ## 1.4.0'da yeni
 
@@ -48,8 +70,8 @@ bir geliştiricinin kendi günlük işi için yazıldı ve olduğu gibi paylaş�
 
 ## Tüm özellikler
 
-- **Uzman brifi:** gündelik sözlerin, hiçbir ajan başlamadan önce uzman brifine çevrilir (`CLAUDE.md` bölüm 3, adım 1).
-- **Kısa bir çekirdek ve 11 kural dosyası:** `CLAUDE.md` yalnız her oturumun ve her alt ajanın her seferinde ihtiyaç duyduğu şeyi tutar (denetlenen bir boyut sınırı vardır). Gerisi `rules/` altındadır ve yalnız eşleşen bir dosya açıldığında kendiliğinden yüklenir: Android ve iOS, web ve PHP, derlemeler ve kilitler, kopyalar ve iş sahiplenme, özellikler ve ekranlar, hukuk ve lisanslar, ücretli hizmetler, şifreleme, liderin ekip kuralları, beceriler ve eklentiler, bakım. Çekirdeğin başındaki tablo hangi işten önce hangi dosyanın okunacağını söyler.
+- **Uzman brifi:** gündelik sözlerin, hiçbir ajan başlamadan önce, en küçük işte bile, `rules/lead-brief.md` içindeki sekiz adımla uzman brifine çevrilir (`CLAUDE.md` bölüm 3, adım 1).
+- **Kısa bir çekirdek ve 12 kural dosyası:** `CLAUDE.md` yalnız her oturumun ve her alt ajanın her seferinde ihtiyaç duyduğu şeyi tutar (denetlenen bir boyut sınırı vardır). Gerisi `rules/` altındadır ve yalnız eşleşen bir dosya açıldığında kendiliğinden yüklenir: Android ve iOS, web ve PHP, derlemeler ve kilitler, kopyalar ve iş sahiplenme, özellikler ve ekranlar, hukuk ve lisanslar, ücretli hizmetler, şifreleme, liderin brifi ve önerileri, liderin ekip kuralları, beceriler ve eklentiler, bakım. Çekirdeğin başındaki tablo hangi işten önce hangi dosyanın okunacağını söyler.
 - **Kural dökümü:** çekirdeğin ve kural dosyalarının her cümlesinin, tablo satırının ve başlığının numaralı bir kaydı vardır. Kaydı olmadan kaybolan, çiftlenen, taşınan ya da değişen bir cümle, bir sonraki oturum başında kural denetimini başarısız yapar; kurallar fark edilmeden aşınamaz.
 - **Dört otomatik bekçi** (kancalar: üçü araç çağrısından önce, biri oturum başında çalışır): cihaz ve derleme bekçisi, kadro bekçisi, silme bekçisi ve oturum denetimi. Bir ajanın unutabileceğini durdururlar; her birinin neyi durdurduğu ve neyi **görmediği** için [Dört bekçi](guards.tr.md) sayfasına bak.
 - **Çalışma disiplini (Working Discipline):** `CLAUDE.md` bölüm 4'teki, her ajanın uyduğu ortak blok (ajanlar `CLAUDE.md` dosyasını kendiliğinden yüklediği için ajan dosyaları kısa kalır): brifi geliştir, yolda bulduğunu düzelt, zaman sınırı ve dürüst durum, kapsamda kal, tutarlılık, sınırını bil, önce kaynak, kötü iş ve boşa giden kota olmasın.

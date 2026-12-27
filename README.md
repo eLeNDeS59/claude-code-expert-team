@@ -7,9 +7,9 @@
 A ready-made CLAUDE.md, 26 Claude Code subagents and 4 guard hooks, for building apps and websites in plain words.
 
 [![License: CC BY-ND 4.0](https://img.shields.io/badge/License-CC%20BY--ND%204.0-lightgrey.svg)](LICENSE)
-[![Version 1.4.0](https://img.shields.io/badge/version-1.4.0-blue.svg)](CHANGELOG.md)
+[![Version 1.5.0](https://img.shields.io/badge/version-1.5.0-blue.svg)](CHANGELOG.md)
 [![26 agents](https://img.shields.io/badge/agents-26-6f42c1.svg)](docs/team.md)
-[![11 rule files](https://img.shields.io/badge/rule%20files-11-6f42c1.svg)](rules)
+[![12 rule files](https://img.shields.io/badge/rule%20files-12-6f42c1.svg)](rules)
 [![4 guards](https://img.shields.io/badge/guards-4-6f42c1.svg)](docs/guards.md)
 [![Guards and tools: Windows and PowerShell 7](https://img.shields.io/badge/guards%20%26%20tools-Windows%20%2B%20PowerShell%207-0078d4.svg)](docs/install.md#what-you-need)
 
@@ -35,7 +35,17 @@ rules, agents and small guard scripts that you copy into `~/.claude`.
 | **Surprise bills.** A free plan turns into an invoice. | Before a service that can cost money is connected, you hear the monthly estimate and the most you can lose, and the lead waits for your yes. If there is no ceiling, it says so. ([rule](rules/paid-services.md)) |
 | **"Done" that is not done.** | Every "done" comes with its evidence. An agent that did not make the work looks at the real result first, and the report says what nobody checked. ([rule](rules/features-and-screens.md)) |
 | **"Great idea!" every single time.** | An honest verdict before work starts: good, middling or poor, why, the biggest risk, and a better way if there is one. The choice stays yours. ([rule](CLAUDE.md)) |
+| **"That is not what I meant."** You say it in a few words, the simplest version gets built, and you correct it three times. | Before anything is made, the lead works out what you mean as a specialist would, never starts from the simplest version by default, and says it back in one plain line. Small work then goes on at once; you can stop it. ([rule](rules/lead-brief.md)) |
 | **An app that only looks right on one phone.** | Phones, tablets and foldables alike, from the first sketch of every mobile app, game or book. ([rule](rules/android-ios.md)) |
+
+### New in 1.5.0
+
+- **Understood like a specialist.** Eight short steps before anything is made or changed, for every request, the
+  smallest too: the goal behind your words, what you mean, its professional name, the level you mean, a choice between
+  two readings, what "done" means, the best tool for the job, and one plain line that says it all back to you.
+- **The lead's own ideas.** When the lead sees a feature missing that nobody asked for, and only then, it offers at
+  most three numbered ideas with what you gain and roughly how long each takes. You answer "1 and 3", "all" or
+  "none". Nothing is built before you pick it.
 
 ### Also new in 1.4.0
 
@@ -176,8 +186,8 @@ What they cover and what they cannot promise: [docs/safety-and-backup.md](docs/s
 
 ## Status
 
-- Version 1.4.0. Scripts check that the rule text is intact and test the guards; reviews read the rest.
-- Several rules are new in this version and have not been tried in a live project yet.
+- Version 1.5.0. Scripts check that the rule text is intact and test the guards; reviews read the rest.
+- The rules added in 1.4.0 and 1.5.0 have been reviewed by agents that did not write them, but have not been tried in a live project yet.
 - Rules are instructions that a model reads. They make good work more likely; they do not guarantee it. Keep reading the
   reports.
 

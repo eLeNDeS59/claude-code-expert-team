@@ -22,7 +22,7 @@ Kolay yol: değişikliği Claude'a ne istediğini söyleyerek yap ("X kuralını
 mühürle"). Liderin kendi kuralları (`rules/upkeep.md`) bu adımları anlatır. Ajan dosyaları dökümde değildir; denetim
 onların yalnız modelini ve eforunu kademe kuralıyla karşılaştırır.
 
-Çekirdeğin denetlenen bir boyut sınırı vardır (26.000 karakter) ve altı profil değerinin tamamı için yaklaşık 150
+Çekirdeğin denetlenen bir boyut sınırı vardır (26.000 karakter) ve altı profil değerinin tamamı için yaklaşık 120
 karakter yer bırakır; bu yüzden her değeri birkaç sözcükle sınırla, `CLAUDE.md` dosyasına eklediğin diğer her şeyi de
 kısa tut. Uzun kurallar bir kural dosyasına aittir.
 

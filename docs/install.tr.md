@@ -70,7 +70,7 @@ cp CLAUDE.md ~/.claude/CLAUDE.md
 
 **Açmadan önce:**
 
-- Kurulum, `~/.claude` içinde tam olarak bu 26 ajanı ve bu 11 kural dosyasını bekler. Orada kendi ajanların ya da
+- Kurulum, `~/.claude` içinde tam olarak bu 26 ajanı ve bu 12 kural dosyasını bekler. Orada kendi ajanların ya da
   kural dosyaların varsa kural denetimi onları her oturum başında sorun olarak listeler; kadro bekçisi de
   `~/.claude/agents` içinde dosyası olmayan her ajanı reddeder (bir projenin kendi ajanları ve eklenti ajanları
   dahil). Kendi kural dosyalarını bir projenin `.claude/rules` klasöründe tut; kendi ajanlarına ihtiyacın varsa kadro

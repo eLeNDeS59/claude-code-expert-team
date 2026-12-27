@@ -9,11 +9,11 @@
   kısa tutulur (kural denetimi onu 26.000 karakterin altında tutar), çünkü her oturum ve her alt ajan her seferinde
   tamamını yükler. Bir proje kendi `CLAUDE.md` dosyasını ekleyebilir; ikisi ayrıştığında daha sıkı kural geçerlidir.
 - **`rules/*.md`** `~/.claude/rules/` içine gider. Çekirdekle aynı bağlayıcılıkta ama yalnız gerektiği yerde yüklenen
-  on bir kural dosyası: `android-ios.md`, `web-php.md`, `builds-and-locks.md`, `copies-and-claims.md`,
-  `features-and-screens.md`, `legal-licences.md`, `paid-services.md`, `encryption.md`, `lead-team.md`,
+  on iki kural dosyası: `android-ios.md`, `web-php.md`, `builds-and-locks.md`, `copies-and-claims.md`,
+  `features-and-screens.md`, `legal-licences.md`, `paid-services.md`, `encryption.md`, `lead-brief.md`, `lead-team.md`,
   `skills-plugins.md` ve `upkeep.md`. Her biri bir `paths:` listesiyle başlar; bir oturum çalışma klasöründe ona uyan
   bir dosyayı okuduğunda ya da düzenlediğinde Claude Code dosyayı kendiliğinden yükler. Çekirdeğin başındaki tablo, her
-  iş türü için, yüklenmediyse önce hangi kural dosyasının okunacağını söyler. Üçü (`lead-team.md`,
+  iş türü için, yüklenmediyse önce hangi kural dosyasının okunacağını söyler. Dördü (`lead-brief.md`, `lead-team.md`,
   `skills-plugins.md`, `upkeep.md`) orada "read it" diye işaretlidir: gerektiğinde okunur.
 - **`agents/*.md`** `~/.claude/agents/` içine gider. Her dosyanın başında bir bilgi bloğu (`name`, `description`,
   `tools`, `model`, `effort`) ve o ajanın kısa kuralları vardır. Dosyalar bilerek kısadır: alt ajanlar
@@ -43,9 +43,11 @@ Bekçiler ve araçlar PowerShell 7 betikleridir, yalnız Windows için yazıldı
 
 ## Bir işin akışı
 
-1. **Uzman brifi.** `project-lead` senin gündelik sözlerini, alanın en iyi uzmanının yazacağı brife çevirir: amaç,
-   adlarıyla standartlar, kabul ölçütleri, uç durumlar, yapılmayacaklar. Büyük işlerde önce senin dilinde iki üç
-   satırlık bir "şöyle anladım" özeti gelir.
+1. **Uzman brifi** (`rules/lead-brief.md`). Her istekte, en küçüğünde bile, `project-lead` gündelik sözlerini alanın
+   en iyi uzmanının yazacağı brife sekiz adımda çevirir: amaç, neyi kastettiğin, adlarıyla standartlar, seviye
+   (varsayılan asla en basit hâl değildir), iki anlam arasında seçim, "bitti"nin ölçüsü, en iyi araç ve senin dilinde
+   tek sade satırlık bir "şöyle anladım". Ardından küçük işlerde ve hata düzeltmelerinde hemen devam edilir; orta boy yeni bir özellik
+   ve bütün büyük işler plana vereceğin onayı bekler.
 2. **İşi boyutlandırma** (`rules/lead-team.md`). Küçük (birkaç dosya): lider yazar, bir inceleyen kontrol eder. Orta:
    bir yazar, bir ya da iki inceleyen; testler ve inceleme aynı anda, en çok 3 tur. Büyük: araştırma, tel çerçeveli
    plan, senin onayın, sonra yazar/inceleyen çiftleri, en çok 3 tur. Yalnız engelleyici ya da büyük bulgular yeni tur
@@ -94,7 +96,7 @@ anlaşılan bir değişiklik hızlı şeritten çıkar ve yeniden boyutlandırı
 ## Kural dosyaları ve kural dökümü
 
 Tek kural dosyası, her oturumun tamamının bedelini ödediği bir boyuta büyümüştü. Bölündü: çekirdek herkesin her
-seferinde ihtiyaç duyduğunu tutar, gerisi on bir kural dosyasındadır (en yenisi `paid-services.md`). Bölmenin riski,
+seferinde ihtiyaç duyduğunu tutar, gerisi on iki kural dosyasındadır (en yenisi `lead-brief.md`). Bölmenin riski,
 bir kuralın yolda kaybolması, çiftlenmesi ya da sessizce değişmesidir. Döküm bu riske yanıttır:
 
 - `tools/rules-inventory.json`, çekirdeğin ve kural dosyalarının her cümlesi, tablo satırı, başlığı ve `paths:` listesi

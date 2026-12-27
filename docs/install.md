@@ -71,7 +71,7 @@ cp CLAUDE.md ~/.claude/CLAUDE.md
 
 **Before you switch them on:**
 
-- The setup expects exactly these 26 agents and these 11 rule files in `~/.claude`. If you already keep agents or rule
+- The setup expects exactly these 26 agents and these 12 rule files in `~/.claude`. If you already keep agents or rule
   files of your own there, the rules check lists them as problems at every session start, and the roster guard refuses
   every agent that has no file in `~/.claude/agents` (a project's own agents and plugin agents included). Keep your own
   rule files in a project's `.claude/rules`; if you need your own agents, leave the roster guard and the session check

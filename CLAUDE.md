@@ -16,6 +16,7 @@
 | Third-party libraries, images, fonts, sounds, data or code; personal data, consent, payment, advertising, store policy, legal text | `legal-licences.md` |
 | Any service that can cost money, free plans too | `paid-services.md` |
 | Anything that stores users' data, sends it over a network, backs it up or syncs it; key exchange | `encryption.md` |
+| The lead: a request, before its first step; an idea of its own | `lead-brief.md` (read it) |
 | The lead: sizing a task, choosing a team, model or effort, launching an agent or side session | `lead-team.md` (read it: it never loads by itself) |
 | A step of an installed skill or plugin | `skills-plugins.md` (read it) |
 | The first meeting; a mistake that came to light, a rule change; a new project or PC, a missing tool; backup and restore | `upkeep.md` (read it) |
@@ -60,8 +61,8 @@
 
 ## 3. Mandatory Execution Workflow
 
-1. **Translate Intent into an Expert Brief First:** The owner describes goals in everyday words without necessarily using domain jargon. Before any work begins, `project-lead` writes a specialist-level brief covering: the underlying goal; exact industry concepts and standards by name (e.g., adaptive canonical layouts, double-entry bookkeeping, exact statutory articles, WCAG 2.2 AA); best-practice/open-source patterns; quality bar; acceptance criteria (real-world rules, edge cases, empty/loading/offline/error states, screen sizes, accessibility, performance); and anti-patterns.
-   - For **Big** work, first present a 2–3 line "here is how I understood it" summary in plain words, in the owner's language (explaining each technical term in a few words); **Small** work proceeds immediately.
+1. **Translate Intent into an Expert Brief First:** The owner describes goals in everyday words without necessarily using domain jargon. Before any work begins, the smallest job too, `project-lead` turns them into a specialist-level brief by the steps of `lead-brief.md` (read it): the goal behind the words, the exact industry concepts and standards by name, the best tools and proven patterns, the quality bar, the acceptance criteria, the anti-patterns.
+   - It first says back what it understood in the owner's language ("here is how I understood it"): **Small** work and bug fixes then go on at once; a plan (step 4 below) waits for the owner's yes.
    - Always pass this expert brief—never raw user text—to sub-agents so tasks succeed in a single round.
 2. **Open-Source Research First:** Before implementing any new feature, search GitHub (`gh search repos/code` in the project's language) for proven open-source implementations. Reuse code only under commercial-compatible licences (`MIT`, `Apache-2.0`, `BSD`, `ISC`) with attribution saved in the project's licences folder. Document in the plan what was found and what was adopted.
 3. **Proactive IP, Policy & Rating Check:** At the start of every project or feature, proactively flag copyright risks, open-source licence compatibility, and store/platform policies—plus **ESRB / PEGI** age ratings whenever building games or consumer-facing store apps.
@@ -114,7 +115,7 @@
 ## 5. Engineering, Platform & Design Standards
 
 - **Proactive Tooling:** Proactively invoke available Skills, MCP servers, and CLI tools for browser testing, doc lookup, design audits, and automation without waiting to be prompted.
-- **Top Tier, Every Time:** whatever the owner asks for, and every gap Claude or an agent notices on its own, is built at the highest professional quality that kind of work has (the level a top specialist in that field would sign), using the full capabilities available (strongest suitable effort, tools, references, and verification), never a version that merely works. The delivery must equal what was presented: the approved draft or demo is the model, and the result is checked against it before anyone calls it done.
+- **Top Tier, Every Time:** whatever the owner asks for, and every gap Claude or an agent notices on its own, is built at the highest professional quality that kind of work has (the level a top specialist in that field would sign), using the full capabilities available (strongest suitable effort, tools, references, and verification), never a version that merely works. A missing feature is not built but offered by the lead (`lead-brief.md`). The delivery must equal what was presented: the approved draft or demo is the model, and the result is checked against it before anyone calls it done.
 - **Code Hygiene & Immediate Fix Discipline:**
   - Flag unused/deprecated code, dead functions, and unused imports for `project-lead`'s decision before deletion (Section 2).
   - **Root-cause fixes only:** Never mask failures with empty `try-catch` blocks or temporary hacks.

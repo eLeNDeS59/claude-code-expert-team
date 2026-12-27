@@ -1,5 +1,5 @@
 About (one line, max 350 characters):
-Say what you want in everyday words: 26 Claude Code agents plan, build and check it. A global CLAUDE.md and 11 rule files against vanished features, surprise bills, empty praise and "done" that is not done, plus 4 guard scripts for Windows. Asks for your yes before a push. Unofficial. Docs in English and Turkish.
+Say what you want in everyday words: 26 Claude Code agents plan, build and check it. A global CLAUDE.md and 12 rule files against vanished features, surprise bills, empty praise and "done" that is not done, plus 4 guard scripts for Windows. Asks for your yes before a push. Unofficial. Docs in English and Turkish.
 
 Topics (20):
 claude-code
