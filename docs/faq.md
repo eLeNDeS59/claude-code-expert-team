@@ -46,7 +46,7 @@ it.
 
 ## Does it only work on Windows?
 
-The rules and agents are plain Markdown and do not depend on the OS. The guards and the tools are PowerShell 7 scripts
+The rules, the agents and the skill are plain Markdown and do not depend on the OS. The guards and the tools are PowerShell 7 scripts
 written for and tested on Windows only. Without them the written rules still apply, but nothing checks them
 automatically, and the rules name tools (`lock.ps1`, `rules-check.ps1`) you would not have.
 

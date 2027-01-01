@@ -17,12 +17,20 @@ Kısa sürümü ön sayfada. Bu sayfada her seçenek, her uyarı ve bir adım ba
 
 [Claude Code](https://docs.claude.com/en/docs/claude-code) gerekir (bekçilerin "hata olursa durdur" özelliği için
 v2.1.295 ya da daha yenisi). Bekçiler ve araçlar ayrıca **Windows ve [PowerShell 7](https://learn.microsoft.com/powershell/)**
-(`pwsh`) ister. macOS ya da Linux'ta kuralları ve ajanları (düz Markdown) kullanabilirsin; orada kanca bloğunu ekleme.
+(`pwsh`) ister. macOS ya da Linux'ta kuralları, ajanları ve beceriyi (düz Markdown) kullanabilirsin; orada kanca
+bloğunu ekleme.
 
-Dosyalar `~/.claude/` altına gider (`CLAUDE.md`, `rules/`, `agents/`, `hooks/`, `tools/`, `lessons.md`,
+Dosyalar `~/.claude/` altına gider (`CLAUDE.md`, `rules/`, `agents/`, `hooks/`, `tools/`, `skills/`, `lessons.md`,
 `protected-folders.txt`). **Bu işlem `~/.claude` içindeki aynı adlı dosyaların üzerine yazar: önce yedekle** (aşağıdaki
-komutlar bunu yapar). Daha eski bir sürümün üzerine kuruyorsan kendi `lessons.md` ve `protected-folders.txt` dosyalarını
-o yedekten geri al; lider sahip profili için sana yeniden sorar.
+komutlar bunu yapar; `expert-brief` adlı kendi becerin varsa onun da; diğer becerilerine dokunulmaz). Daha eski bir sürümün üzerine kuruyorsan kendi `lessons.md` ve `protected-folders.txt` dosyalarını
+o yedekten geri al; lider sahip profili için sana yeniden sorar. 1.5.0'dan geliyorsan: `~/.claude` klasörünü yedekle,
+yeni paketi üzerine aç (yeni `skills/expert-brief` klasörü onunla gelir), Windows'ta betiklerin indirilme işaretini
+yeniden kaldır ([2. adımdaki](#2-bekçileri-aç-windows) `Unblock-File` komutu; yapılmazsa bekçiler başlayamaz ve
+Claude'un komutları reddedilir), sonra [2. adımdaki](#2-bekçileri-aç-windows) kural denetimini çalıştır. Oturum
+denetiminin kaydı değiştiği için onu sorun olarak yazacaktır: bloğu `-ExpectedHooks` ile yazdır ve yazdırdığını
+`~/.claude/settings.json` dosyanın `"hooks"` bloğunda eskisinin yerine koy (kendi başka kancaların varsa yanında kalsın;
+dosyanın üzerine yazma), 2. adımda gösterildiği gibi. Kural denetimini yeniden çalıştır ve yeni bir oturum başlat; yeni
+kurallar yalnız bundan sonra açtığın oturumlarda geçerli olur.
 
 ## 1. Dosyaları al
 
@@ -43,8 +51,8 @@ Windows (PowerShell 7):
 git clone https://github.com/eLeNDeS59/claude-code-expert-team.git
 cd claude-code-expert-team
 $bk = "$HOME\.claude-backup-$(Get-Date -Format yyyyMMdd-HHmmss)"; New-Item -ItemType Directory $bk | Out-Null
-foreach ($p in 'CLAUDE.md','rules','agents','hooks','tools','lessons.md','protected-folders.txt','settings.json') { if (Test-Path "$HOME\.claude\$p") { Copy-Item "$HOME\.claude\$p" $bk -Recurse } }
-foreach ($d in 'rules','agents','hooks','tools') { New-Item -ItemType Directory -Force "$HOME\.claude\$d" | Out-Null; Copy-Item ".\$d\*" "$HOME\.claude\$d\" -Force }
+foreach ($p in 'CLAUDE.md','rules','agents','hooks','tools','skills','lessons.md','protected-folders.txt','settings.json') { if (Test-Path "$HOME\.claude\$p") { Copy-Item "$HOME\.claude\$p" $bk -Recurse } }
+foreach ($d in 'rules','agents','hooks','tools','skills') { New-Item -ItemType Directory -Force "$HOME\.claude\$d" | Out-Null; Copy-Item ".\$d\*" "$HOME\.claude\$d\" -Recurse -Force }
 Copy-Item .\CLAUDE.md "$HOME\.claude\CLAUDE.md" -Force
 foreach ($f in 'lessons.md','protected-folders.txt') { if (-not (Test-Path "$HOME\.claude\$f")) { Copy-Item ".\$f" "$HOME\.claude\$f" } }
 ```
@@ -52,16 +60,17 @@ foreach ($f in 'lessons.md','protected-folders.txt') { if (-not (Test-Path "$HOM
 Oluşturduğu `~\.claude-backup-<time>` klasöründe, içindeki anahtarlarla birlikte `settings.json` dosyan durur: yeni
 kurulum çalışınca sil.
 
-macOS / Linux (yalnız kurallar ve ajanlar):
+macOS / Linux (yalnız kurallar, ajanlar ve beceri):
 
 ```bash
 git clone https://github.com/eLeNDeS59/claude-code-expert-team.git
 cd claude-code-expert-team
 bk=~/.claude-backup-$(date +%Y%m%d-%H%M%S); mkdir -p "$bk"
-for p in CLAUDE.md rules agents lessons.md; do [ -e ~/.claude/$p ] && cp -R ~/.claude/$p "$bk"/; done
-mkdir -p ~/.claude/rules ~/.claude/agents
+for p in CLAUDE.md rules agents skills lessons.md; do [ -e ~/.claude/$p ] && cp -R ~/.claude/$p "$bk"/; done
+mkdir -p ~/.claude/rules ~/.claude/agents ~/.claude/skills
 cp rules/*.md ~/.claude/rules/
 cp agents/*.md ~/.claude/agents/
+cp -R skills/expert-brief ~/.claude/skills/
 cp CLAUDE.md ~/.claude/CLAUDE.md
 [ -e ~/.claude/lessons.md ] || cp lessons.md ~/.claude/lessons.md
 ```

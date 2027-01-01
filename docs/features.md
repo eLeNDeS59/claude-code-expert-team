@@ -9,8 +9,8 @@ Code.**
 
 This repository holds one global `CLAUDE.md` (the core rules Claude follows in every project), 12 rule files that
 load only where they apply (`rules/`), 26 sub-agent definitions (`agents/`), four guard scripts with their tests
-(`hooks/`) and the tools the rules name (`tools/`: a shared lock, a rules check with a rule inventory, a backup, an
-environment check and two helpers).
+(`hooks/`), the tools the rules name (`tools/`: a shared lock, a rules check with a rule inventory, a backup, an
+environment check and two helpers) and one skill for the lead (`skills/expert-brief/`).
 
 ## Why it exists
 
@@ -18,6 +18,30 @@ You should not need to know a field's vocabulary to get an expert's result. You 
 need the privacy text"; the lead agent turns that into the brief a top specialist would write (standards by name,
 acceptance criteria, edge cases, what not to do), picks writers and reviewers, and checks the real output before you
 ever see it. The rules were written by one developer for their own daily work and are shared as they are.
+
+## New in 1.6.0
+
+- **Build order** (`rules/lead-team.md`): before the first file of a new product or a Medium or Big feature, the plan
+  lists the steps in the order they are built and why: what is stored, who owns it and who may see it; one thin path
+  that works from end to end; the features, each complete with its empty, loading, offline and error states; last, what
+  spans the whole.
+- **"Nobody told me" is never an answer** (`rules/lead-brief.md`): what a specialist would know is the lead's to find;
+  of what a specialist needs, you are asked only for facts you alone know.
+- **Every row has an owner** (`rules/encryption.md`): where an app, page or game reaches a database or storage directly,
+  the provider's own access rules are on from the file that creates the table, deny by default, and are proved by a kept
+  test as the owner of the data, another user, a guest and nobody.
+- **The promise list and the blind run** (`rules/features-and-screens.md`): the yes-or-no checks of each request that say
+  what a user can do, see or get are kept as numbered promises with a test from outside; a fresh reviewer who never saw
+  the code tries them when a Medium or Big feature or a new one-page product lands. Delivery reports give the counts.
+- **One-page product from scratch** (`rules/lead-team.md`): a lighter size for a whole new product of one screen, page or
+  file. In Medium work the tests are written while the writer builds, then review and the blind run start together.
+- **Plans you already pay for** (`rules/paid-services.md`): a feature of such a plan needs only one plain line when the
+  page says it is included and cannot bill beyond the allowance and your picture shows extra usage off.
+- **Browser storage** (`rules/encryption.md`): a page keeps on your device only what must survive a reload, and never a
+  password, card data or a secret key. It is not encrypted there by default: a browser has no keystore, and the security review decides case by case.
+- **The `expert-brief` skill** (`skills/expert-brief/`): how the lead carries out the eight steps: a seven-part brief for
+  an agent, a check of its own work before anyone else looks, a table for surprising results and a source map. With the guards on,
+  the session check puts it in front of the lead at every start, resume and fork of a main session, and again after a compaction (not after /clear); you do not type it and you do not see it.
 
 ## New in 1.5.0
 
@@ -73,6 +97,8 @@ ever see it. The rules were written by one developer for their own daily work an
 
 - **Expert brief:** your everyday words become a specialist's brief before any agent starts, for the smallest job too, by the eight steps of `rules/lead-brief.md` (`CLAUDE.md` section 3, step 1).
 - **A short core and 12 rule files:** `CLAUDE.md` holds only what every session and every sub-agent needs every time (it has a size limit that is checked). Everything else lives in `rules/` and loads by itself only when a matching file is opened: Android and iOS, web and PHP, builds and locks, copies and claims, features and screens, legal and licences, paid services, encryption, the lead's brief and ideas, the lead's team rules, skills and plugins, upkeep. A table at the top of the core says which file to read before which work.
+- **One skill for the lead:** `skills/expert-brief/` holds how to carry out the eight steps; where it and a rule file differ, the rule file wins.
+- **Build order and promise list:** a plan says in which order things are built, and what you asked for is kept as numbered promises that are tried again from outside (`rules/lead-team.md`, `rules/features-and-screens.md`).
 - **Rule inventory:** every sentence, table row and heading of the core and the rule files has a numbered entry. A sentence that is lost, doubled, moved or changed without a record makes the rules check fail at the next session start, so the rules cannot erode unseen.
 - **Four automatic guards** (hooks: three run before a tool call, one at session start): a device and build guard, a roster guard, a delete guard and a session check. They stop what an agent may forget; see [The four guards](guards.md) for what each one stops and what it does **not** see.
 - **Working Discipline:** one shared block in `CLAUDE.md` section 4 that every agent follows (agents load `CLAUDE.md` themselves, so the agent files stay short): better the brief, fix what you find on the way, time limits and honest status, stay in scope, consistency, know your limits, sources first, no bad work or wasted quota.
@@ -80,7 +106,7 @@ ever see it. The rules were written by one developer for their own daily work an
 - **One lock tool:** builds, tests and device work run under one shared, tested lock tool (`tools/lock.ps1`), so parallel agents and sessions take turns on a phone, an emulator or a project build instead of crashing each other. A session claims a task before it changes files, and a writer works in its own copy that comes home in one checked step (`tools/copy-home.ps1`).
 - **Fast lane for small visible changes:** a change to what is shown only (a text, a colour, an icon, spacing) is made in minutes, gets one short look by a second agent and is shown to you as a picture; the heavy steps (independent review, full test suite, whole-app tour, install, commit) then run once for all waiting changes together.
 - **Red-team security agent:** `security-auditor` attacks your own app and services (never third-party systems, production data or your phone), proves each weakness with a reproducible attack, fixes the root cause, keeps the attack as a regression test, and its fixes get an independent `code-reviewer` pass.
-- **Post-quantum encryption by default** (`rules/encryption.md`): key exchanges that protect user data use hybrid ML-KEM (X25519 + ML-KEM-768); the data itself AES-256-GCM or ChaCha20-Poly1305; on-device data under a platform-keystore key.
+- **Post-quantum encryption by default** (`rules/encryption.md`): key exchanges that protect user data use hybrid ML-KEM (X25519 + ML-KEM-768); the data itself AES-256-GCM or ChaCha20-Poly1305; on a phone, on-device data under a platform-keystore key; a page in a browser has no such keystore, so what it keeps there is not encrypted by default and the security review decides case by case.
 - **Deletions decided by the lead:** no agent deletes anything on its own; `project-lead` decides and tells you in one plain line what goes away. Your own stored data is never deleted without your explicit yes.
 - **Plain words, no code:** questions and reports to you describe what you would see or lose, never code or file names (change this rule if you read code).
 - **Skills and plugins compatibility map** (`rules/skills-plugins.md`): installed skills and plugins are methods, `CLAUDE.md` is the law: generic agents are replaced by roster agents, git steps stop at your gate, deletion steps only list candidates.

@@ -17,12 +17,19 @@ The front page holds the short version. This page holds every option, every warn
 
 Needs [Claude Code](https://docs.claude.com/en/docs/claude-code) (v2.1.295 or later for the guards' "block on failure").
 The guards and tools also need **Windows and [PowerShell 7](https://learn.microsoft.com/powershell/)** (`pwsh`). On
-macOS or Linux you can use the rules and the agents (plain Markdown); leave the hooks block out there.
+macOS or Linux you can use the rules, the agents and the skill (plain Markdown); leave the hooks block out there.
 
-The files go to `~/.claude/` (`CLAUDE.md`, `rules/`, `agents/`, `hooks/`, `tools/`, `lessons.md`,
+The files go to `~/.claude/` (`CLAUDE.md`, `rules/`, `agents/`, `hooks/`, `tools/`, `skills/`, `lessons.md`,
 `protected-folders.txt`). **This overwrites files with the same names in `~/.claude`: back them up first** (the commands
-below do it). If you install over an earlier version, keep your own `lessons.md` and `protected-folders.txt` from that
-backup; the lead will ask for the Owner Profile again.
+below do it; a skill of your own named `expert-brief` too; your other skills are not touched). If you install over an earlier version, keep your own `lessons.md` and `protected-folders.txt` from that
+backup; the lead will ask for the Owner Profile again. Coming from 1.5.0: back up `~/.claude`, extract the new package
+over it (the new `skills/expert-brief` folder comes with it), on Windows take the download mark off the scripts again
+(`Get-ChildItem "$HOME\.claude\hooks","$HOME\.claude\tools" -Filter *.ps1 | Unblock-File`; without this the guards cannot
+start and Claude's commands are refused), then run the rules check of [step 2](#2-switch-the-guards-on-windows). It will
+name the session check, because its registration changed: print the block with `-ExpectedHooks` and put what it prints
+into the `"hooks"` block of your `~/.claude/settings.json` in place of the old one (keep other hooks of your own next to
+it; do not overwrite your file), as step 2 shows. Run the rules check again, then start a new session; rules count only
+in sessions started afterwards.
 
 ## 1. Get the files
 
@@ -44,8 +51,8 @@ Windows (PowerShell 7):
 git clone https://github.com/eLeNDeS59/claude-code-expert-team.git
 cd claude-code-expert-team
 $bk = "$HOME\.claude-backup-$(Get-Date -Format yyyyMMdd-HHmmss)"; New-Item -ItemType Directory $bk | Out-Null
-foreach ($p in 'CLAUDE.md','rules','agents','hooks','tools','lessons.md','protected-folders.txt','settings.json') { if (Test-Path "$HOME\.claude\$p") { Copy-Item "$HOME\.claude\$p" $bk -Recurse } }
-foreach ($d in 'rules','agents','hooks','tools') { New-Item -ItemType Directory -Force "$HOME\.claude\$d" | Out-Null; Copy-Item ".\$d\*" "$HOME\.claude\$d\" -Force }
+foreach ($p in 'CLAUDE.md','rules','agents','hooks','tools','skills','lessons.md','protected-folders.txt','settings.json') { if (Test-Path "$HOME\.claude\$p") { Copy-Item "$HOME\.claude\$p" $bk -Recurse } }
+foreach ($d in 'rules','agents','hooks','tools','skills') { New-Item -ItemType Directory -Force "$HOME\.claude\$d" | Out-Null; Copy-Item ".\$d\*" "$HOME\.claude\$d\" -Recurse -Force }
 Copy-Item .\CLAUDE.md "$HOME\.claude\CLAUDE.md" -Force
 foreach ($f in 'lessons.md','protected-folders.txt') { if (-not (Test-Path "$HOME\.claude\$f")) { Copy-Item ".\$f" "$HOME\.claude\$f" } }
 ```
@@ -53,16 +60,17 @@ foreach ($f in 'lessons.md','protected-folders.txt') { if (-not (Test-Path "$HOM
 The folder `~\.claude-backup-<time>` it makes holds your `settings.json` with any keys in it: delete it once the new
 setup works.
 
-macOS / Linux (rules and agents only):
+macOS / Linux (rules, agents and the skill only):
 
 ```bash
 git clone https://github.com/eLeNDeS59/claude-code-expert-team.git
 cd claude-code-expert-team
 bk=~/.claude-backup-$(date +%Y%m%d-%H%M%S); mkdir -p "$bk"
-for p in CLAUDE.md rules agents lessons.md; do [ -e ~/.claude/$p ] && cp -R ~/.claude/$p "$bk"/; done
-mkdir -p ~/.claude/rules ~/.claude/agents
+for p in CLAUDE.md rules agents skills lessons.md; do [ -e ~/.claude/$p ] && cp -R ~/.claude/$p "$bk"/; done
+mkdir -p ~/.claude/rules ~/.claude/agents ~/.claude/skills
 cp rules/*.md ~/.claude/rules/
 cp agents/*.md ~/.claude/agents/
+cp -R skills/expert-brief ~/.claude/skills/
 cp CLAUDE.md ~/.claude/CLAUDE.md
 [ -e ~/.claude/lessons.md ] || cp lessons.md ~/.claude/lessons.md
 ```

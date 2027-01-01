@@ -20,6 +20,9 @@
   `~/.claude/CLAUDE.md` dosyanı kendiliğinden yükler (Claude Code
   [alt ajanlar belgesi](https://code.claude.com/docs/en/sub-agents)); bu yüzden Çalışma disiplini gibi ortak kurallar
   çekirdekte bir kez yazılıdır.
+- **`skills/expert-brief/`** `~/.claude/skills/` içine gider. Dört başvuru dosyası olan tek bir beceri: liderin
+  `rules/lead-brief.md` içindeki sekiz adımı nasıl uyguladığı. Adını yazman gerekmez: bekçiler açıksa oturum denetimi metnini ana oturumun her açılışında, devam ettirilmesinde ve çatallanmasında, bir de sıkıştırmadan sonra (/clear'dan sonra değil) oturuma koyar; böylece beceri
+  listesine ya da "bu dosyayı oku" kuralına bağlı kalmaz.
 - **`hooks/*.ps1`** `~/.claude/hooks/` içine gider. Dört bekçi (üçü araç çağrısından önce, biri oturum başında çalışır)
   ve test dosyaları. Yalnız `~/.claude/settings.json` onları tam yoluyla adlandırdığında çalışırlar.
 - **`tools/*.ps1`** `~/.claude/tools/` içine gider:
@@ -48,10 +51,15 @@ Bekçiler ve araçlar PowerShell 7 betikleridir, yalnız Windows için yazıldı
    (varsayılan asla en basit hâl değildir), iki anlam arasında seçim, "bitti"nin ölçüsü, en iyi araç ve senin dilinde
    tek sade satırlık bir "şöyle anladım". Ardından küçük işlerde ve hata düzeltmelerinde hemen devam edilir; orta boy yeni bir özellik
    ve bütün büyük işler plana vereceğin onayı bekler.
-2. **İşi boyutlandırma** (`rules/lead-team.md`). Küçük (birkaç dosya): lider yazar, bir inceleyen kontrol eder. Orta:
-   bir yazar, bir ya da iki inceleyen; testler ve inceleme aynı anda, en çok 3 tur. Büyük: araştırma, tel çerçeveli
-   plan, senin onayın, sonra yazar/inceleyen çiftleri, en çok 3 tur. Yalnız engelleyici ya da büyük bulgular yeni tur
-   başlatır.
+2. **İşi boyutlandırma ve yapım sırası** (`rules/lead-team.md`). Küçük (birkaç dosya): lider yazar, bir inceleyen
+   kontrol eder. Sıfırdan tek sayfalık ürün (hesabı, ödemesi ya da bizim sunucumuz olmayan, tek ekranlık, sayfalık ya da
+   dosyalık yepyeni bir ürün): bir yazar, ardından aynı anda bir inceleme ve kör deneme. Orta: bir yazar, bir ya da iki
+   inceleyen; testler, yazar ajan işi yaparken hazırlanır, sonra inceleme ve kör deneme birlikte başlar, en çok 3 tur. Büyük:
+   araştırma, tel çerçeveli plan, senin onayın, sonra yazar/inceleyen çiftleri, en çok 3 tur. Yalnız engelleyici ya da
+   büyük bulgular yeni tur başlatır. Yeni bir ürün ya da orta veya büyük bir özellik için plan önce yapım sırasını
+   sayar: neyin saklandığı ve kimin görebileceği, baştan sona çalışan ince bir yol, her biri eksiksiz özellikler, en son da
+   ürünün bütününü ilgilendiren işler. İstediklerin, dışarıdan testleri olan numaralı sözler olarak saklanır
+   (`rules/features-and-screens.md`).
 3. **Araştırma.** Hukuk ve lisanslar (`legal-ip-advisor`), güvenlik (`security-auditor`), rakipler ve sorunu çözen açık
    kaynak projeler için GitHub araması; kod yalnız serbest lisanslarla yeniden kullanılır.
 4. **Plan ve tel çerçeve.** `ui-ux-architect` çizer (ASCII, Mermaid ya da SVG). Orta ve Büyük işler sen onaylamadan
@@ -69,7 +77,9 @@ Bekçiler ve araçlar PowerShell 7 betikleridir, yalnız Windows için yazıldı
    (projede `docs/rules/<bölüm>.md`) resmî bir kaynağı ve bir testi vardır.
 7. **İkinci bir göz** (`rules/features-and-screens.md`). Sen bir şeyi hazır diye görmeden önce, işi yapmayan bir ajan
    gerçek sonucu inceler; engelleyici ve büyük bulgular önce düzeltilir, en çok 3 turda. Sana ulaşan rapor kimin
-   baktığını, neyin bulunup düzeltildiğini, neyin hâlâ durduğunu ve kimsenin neyi kontrol etmediğini söyler.
+   baktığını, neyin bulunup düzeltildiğini, neyin hâlâ durduğunu ve kimsenin neyi kontrol etmediğini söyler. Orta ya da
+   büyük bir özellik veya yeni tek sayfalık bir ürün tamamlandığında, kodu hiç görmemiş taze bir inceleyen sözleri de
+   dener (kör deneme); teslim raporu sayıları verir ve bir söz kırmızıyken hiçbir şey bitti diye bildirilmez.
 8. **Testten önce resim, sonra parmak testi.** Görünür bir değişiklik bir kez çizilir ve sana gösterilir; uzun cihaz
    testleri ve tüm paket ancak senin onayından sonra çalışır. Bir mobil uygulamanın cihaz testleri yeşile döndüğünde
    ana işlemleri bir emülatörde sistemin kendi dokunma yolundan, insan hızında tek tek yinelenir ve her birinin
@@ -138,9 +148,12 @@ reddedebilen bir betik.
   daha dar bir desen, geçici klasörün altındaki her şey. Görmediği: bir dosyadan okunan ya da başka bir programın
   ürettiği hedefler, silme yapan bir betik dosyası, taşıma, klasörünü açıkça yazmayan başka dildeki kod, tek tek
   silinen çok sayıda dosya. Oturumların çalıştığı projeleri hatırlar (`~/.claude/known-projects.txt`; bekçi kendisi yazar).
-- **`session-check.ps1`** (oturum başında, sürdürmede ve çatallanmada). `rules-check.ps1` denetimini çalıştırır, son
-  yedek çalışmasının bıraktığını okur ve arka planda `backup.ps1 -MakeIfDue` komutunu başlatır. Oturuma yalnız bir şey
-  ters gittiğinde kısa bir not verir; oturumu asla bekletmez ve hiçbir şeyi durdurmaz.
+- **`session-check.ps1`** (oturum başında, sürdürmede, çatallanmada ve sıkıştırmadan sonra; /clear'dan sonra değil). `rules-check.ps1` denetimini çalıştırır, son
+  yedek çalışmasının bıraktığını okur ve arka planda `backup.ps1 -MakeIfDue` komutunu başlatır. `expert-brief`
+  becerisinin metnini de ana oturumun her açılışında, devam ettirilmesinde ve çatallanmasında, bir de sıkıştırmadan sonra
+  (/clear'dan sonra değil) oturuma koyar; bu birkaç yüz sözcüklük bağlam tutar. Sıkıştırmadan sonra yalnız yöntem
+  verilir, denetimler yeniden çalışmaz. Bunun dışında oturuma
+  yalnız bir şey ters gittiğinde kısa bir not verir; oturumu asla bekletmez ve hiçbir şeyi durdurmaz.
 
 Hata davranışı: araç çağrısından önce çalışan üç bekçi `"onFailure": "block"` ile kayıtlıdır; başlayamayan, hata
 koduyla biten ya da 30 saniyelik sınırında kesilen bir bekçi çağrıyı durdurur (Claude Code v2.1.295 ya da daha
@@ -169,7 +182,9 @@ neden gittiğini sana tek sade satırda söyler (her kaldırma git'ten geri alı
 onayın olmadan asla silinmez). Kodda gizli bilgi yok, `.env` okunmaz, onaysız commit ya da push yok, tam metni sen
 görmeden e-posta yok, yalnız ücretli ticari kullanıma izin veren lisanslar, gerçek yerlerin uydurma resmi yok, tahmini
 fiyat yok. Kullanıcı verisini koruyan anahtar değişimleri hibrit kuantum sonrası şifreleme (X25519 + ML-KEM-768),
-verinin kendisi AES-256-GCM ya da ChaCha20-Poly1305 kullanır (`rules/encryption.md`).
+verinin kendisi AES-256-GCM ya da ChaCha20-Poly1305 kullanır (`rules/encryption.md`). Bir uygulama, sayfa ya da oyun
+bir veritabanına doğrudan ulaşıyorsa veritabanının kendi erişim kuralları, açıkça izin verilmeyen her erişimi reddeder
+ve saklanan bir test bunu kanıtlar.
 
 ## Sade söz
 

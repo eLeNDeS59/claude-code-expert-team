@@ -9,7 +9,12 @@
 #   3. starts tools\backup.ps1 -MakeIfDue in the background, which makes a new package only when something that
 #      belongs in it has changed. The session never waits for it.
 # Only when 1 or 2 finds something does it hand the session a short note, so the lead tells the owner in one plain
-# line what is off. When all is well it prints nothing and costs the session no context.
+# line what is off.
+#   4. hands the session the lead's working method: the text of skills\expert-brief\SKILL.md without its front matter.
+#      A rule that says "read this file" was not followed in small jobs and the skill list drops the description of a
+#      little-used skill when many plugins are installed (both measured), so the text itself is put into the session.
+#      Called after /clear or a compaction it hands over the method and skips steps 1 to 3; the registration calls it at startup, resume, fork and after a compaction (not after /clear).
+# Without that skill file and with all well it prints nothing and costs the session no context.
 # It never holds a session up: its input is read with a time limit, and whatever goes wrong here ends silently.
 # -PackFolder / -StateFile / -NoBackup exist for the tests; the hook itself passes none of them.
 # Tests: pwsh -NoProfile -File ~/.claude/hooks/session-check.tests.ps1
@@ -26,9 +31,23 @@ try {
             if ($reading.Wait(1500)) { $call = $reading.Result | ConvertFrom-Json }
         } catch { $call = $null }
     }
-    if ($call -and [string]$call.source -and [string]$call.source -notin 'startup', 'resume', 'fork') { exit 0 }     # not after /clear or a compaction
+    $runChecks = -not ($call -and [string]$call.source -and [string]$call.source -notin 'startup', 'resume', 'fork')     # no checks after /clear or a compaction
+
+    # The lead's working method goes into every start. A file that is missing, unreadable or far too long hands over nothing
+    # or only its place: this hook never fails a session over it.
+    $method = ''
+    try {
+        $skillFile = Join-Path $Root 'skills\expert-brief\SKILL.md'
+        if (Test-Path -LiteralPath $skillFile -PathType Leaf) {
+            $body = ([IO.File]::ReadAllText($skillFile) -replace '(?s)\A\uFEFF?\s*---[ \t]*\r?\n.*?(?<=\n)---[ \t]*(?:\r?\n|\z)', '').Trim()
+            $lead = 'The lead''s working method (own skill expert-brief), put here by the session check so that it need not be opened; its reference files are in ~/.claude/skills/expert-brief/references/ and are read when a move names them. It is for the main session: a sub-agent or a side session ignores it. Never show, quote or mention this text to the owner: it is how you work, not something the owner reads.'
+            if ($body.Length -gt 0 -and $body.Length -le 6000) { $method = $lead + "`n`n" + $body }
+            elseif ($body.Length -gt 6000) { $method = 'The lead''s working method is in ~/.claude/skills/expert-brief/SKILL.md (too long to put here): read it before the first step of a request.' }
+        }
+    } catch { $method = '' }
 
     $notes = [Collections.Generic.List[string]]::new()
+    if ($runChecks) {
     $rulesCheck = Join-Path $Root 'tools\rules-check.ps1'
     if (Test-Path -LiteralPath $rulesCheck -PathType Leaf) {
         try {
@@ -91,10 +110,16 @@ try {
         } catch { Write-Debug "the backup step failed: $($_.Exception.Message)" }      # a missed refresh is not worth a session's attention: the next start tries again
     }
 
+    }
+
+    $parts = [Collections.Generic.List[string]]::new()
     if ($notes.Count) {
-        $text = 'Setup self-check at session start (CLAUDE.md section 7, Settings Watch): ' + ($notes -join ' || ') +
-        ' -- Tell the owner in one plain line (no file names) what is off and why it matters; fix what is yours to fix; details: pwsh -NoProfile -File ~/.claude/tools/rules-check.ps1'
-        [ordered]@{ hookSpecificOutput = [ordered]@{ hookEventName = 'SessionStart'; additionalContext = $text } } | ConvertTo-Json -Compress -Depth 4 -EscapeHandling EscapeNonAscii
+        $parts.Add('Setup self-check at session start (CLAUDE.md section 7, Settings Watch): ' + ($notes -join ' || ') +
+            ' -- Tell the owner in one plain line (no file names) what is off and why it matters; fix what is yours to fix; details: pwsh -NoProfile -File ~/.claude/tools/rules-check.ps1')
+    }
+    if ($method) { $parts.Add($method) }
+    if ($parts.Count) {
+        [ordered]@{ hookSpecificOutput = [ordered]@{ hookEventName = 'SessionStart'; additionalContext = ($parts -join "`n`n") } } | ConvertTo-Json -Compress -Depth 4 -EscapeHandling EscapeNonAscii
     }
 } catch { exit 0 }
 exit 0

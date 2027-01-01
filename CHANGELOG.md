@@ -1,5 +1,75 @@
 # Changelog
 
+## 1.6.0 - 2027-01-01
+
+- **A build order before the first file** (`rules/lead-team.md`): for a new product and for every Medium or Big feature,
+  the plan lists its steps in the order they are built and says why: first what is stored, who owns it and who may see
+  it; then one thin path that works from end to end on the real kind of target (a step on the way, never a delivery);
+  then the features, each complete with its empty, loading, offline and error states and tested and reviewed before
+  anything is built on it; last, what spans the whole.
+- **"Nobody told me" is never an answer** (`rules/lead-brief.md`): what a specialist of the field knows is the lead's to
+  find, not yours to mention. Of what a specialist needs, you are asked only for facts you alone know. When something a specialist would have known comes to
+  light later, the lead names what it missed, repairs it and records it.
+- **Every row has an owner** (`rules/encryption.md`): where an app, a page or a game reaches a database, file storage or
+  a live channel without a server of your own in between, the provider's own access rules decide who reads and writes
+  what, never the app's code. They are written in the file that creates the table or bucket, deny by default, and are
+  proved by a kept test as the owner of the data, another signed-in user, a guest and nobody. The rule file now also
+  loads by itself on SQL, migration and access-rules files, and the core's table names a database. Where the platform the
+  product lives in sets the rules itself and gives no second account, the report says that no second person tried it.
+- **The promise list and the blind run** (`rules/features-and-screens.md`): the yes-or-no checks of each request that
+  say what a user can do, see or get are kept as numbered promises, and each gets a test from outside the product (one
+  that no machine can judge or reach is marked "by hand", with the reason and who tries it). A
+  fresh reviewer who never saw the code tries them when a Medium or Big feature or a new one-page product lands. A
+  failure comes with its evidence, nothing is reported as done while a promise is red, and every delivery report gives
+  the counts.
+- **A lighter size for a one-page product** (`rules/lead-team.md`): a whole new product of one screen, page or file that
+  does one job, with no accounts, payments or server of ours, gets one writer, and then one review pass and the blind
+  run at the same time (a security review too where the rules name one). In a Medium feature the tests are now written
+  while the writer builds, and review and the blind run then start together.
+- **A feature of a plan you already pay for** (`rules/paid-services.md`) needs no new yes, only one plain line, when the
+  provider's page says it is included and that use beyond the allowance stops or is not charged, and your picture of the
+  plan shows extra usage off. Otherwise it waits for your yes like a new service.
+- **What a page in a browser may keep** (`rules/encryption.md`): only what must survive a reload, and the page tells its
+  user so; never a password, card data or a secret key. It is not encrypted there by default: a browser has no keystore, and the security review decides case by case.
+- **New skill `expert-brief`** (`skills/expert-brief/`): the lead's working method for carrying out the eight steps,
+  with a seven-part brief for an agent, the lead's check of its own work before anyone else looks, a table for when a
+  result surprises, and a source map. You do not type it: where the guards are on, the session check
+  puts its text into the session at every start, resume and fork of a main session, and again after a compaction (not
+  after /clear). It copies no course text and names its sources (the AI Fluency
+  Framework by Rick Dakan and Joseph Feller, courses of Claude Academy and Anthropic's prompting guide) as links only.
+- **The session check hands over the skill** (`hooks/session-check.ps1`): a fourth step, with five new checks in its
+  tests (21 in all). It hands the skill over at every start, resume and fork of a main session, and again after a
+  compaction (not after /clear); its registration now also covers a compaction (`settings.example.json`,
+  `tools/rules-check.ps1`), and after one only the method is handed over, the checks do not run again. Measured first: with many plugins installed the skill list drops a little-used skill's description,
+  and a rule that only says "read this file" was not followed in small jobs.
+- **Around them:** eight agent files changed to match (`project-lead`, `code-reviewer`, `test-engineer`,
+  `qa-accessibility-lead`, `security-auditor`, `ui-ux-architect`, `devops-engineer`, `game-developer`). Section 7
+  of the core (`CLAUDE.md`) names the session check's new step. The rule
+  inventory now has 620 numbered entries, 617 of them live (3 are retired). The team is still 26 agents, with 12 rule
+  files and four guards.
+  **When you update from 1.5.0:** back up `~/.claude`, extract the new package over it (the new `skills/expert-brief`
+  folder comes with it), on Windows take the download mark off the scripts again
+  (`Get-ChildItem "$HOME\.claude\hooks","$HOME\.claude\tools" -Filter *.ps1 | Unblock-File`; without this the guards
+  cannot start and Claude's commands are refused), then run the rules check. It will name the session check, because
+  its registration changed: print the block with `pwsh -NoProfile -File "$HOME\.claude\tools\rules-check.ps1" -ExpectedHooks`,
+  put what it prints in place of the `"hooks"` block of your `~/.claude/settings.json` (keep other hooks of your own
+  next to it; [install, step 2](docs/install.md#2-switch-the-guards-on-windows)), run the rules check again, then start a
+  new session; rules count only in sessions started after the change. As with any update, keep your own `lessons.md` and `protected-folders.txt` from the
+  backup; the lead asks for your Owner Profile again.
+- **How it was tried.** The rules 1.6.0 started with were tried once in a live job, a one-page product that a fresh
+  session built from one plain sentence: the build order, "nobody told me", the promise list and the blind run. "Every
+  row has an owner" was tried only in part: the platform the page lives in sets its own access rules, so none were
+  written, and there was no second account to test them with. The blind run found two blocking flaws while all 74 tests
+  were green, and later a third one that a fix had brought in. That trial also showed the cost: about three hours, five
+  agents and about 1.3 million tokens for one page, and a first delivery that needed three review rounds; the fixes
+  after the third round were checked by tests only. Written because of that trial and not tried in a live job yet: the
+  lighter size for a one-page product, the new order of tests, review and blind run in Medium work, the sentences on a
+  plan you already pay for, on a page in a browser and on a platform that sets its own access rules, and the
+  `expert-brief` skill.
+  In a first measurement with three fresh sessions the lead did not load the skill by itself, nor after a rule
+  told it to read the skill's file. The session check now puts the text into every main session, and in one fresh
+  session it was there from the start. Whether the lead then follows it in the later steps of a job is not yet measured.
+
 ## 1.5.0 - 2026-12-27
 
 - **Understood like a specialist.** New rule file `rules/lead-brief.md` (the 12th): for every request, the smallest

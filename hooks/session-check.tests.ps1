@@ -44,9 +44,11 @@ try {
     # what the last backup run left behind is told to the session
     $reportFile = Join-Path $good 'backups\backup-report.json'
     Set-Content -LiteralPath $reportFile -Value '{"ok":false,"error":"the folder could not be made","suspects":[],"mcp":"ok"}'
+    $sinceC = Get-Date
     $c = Invoke-Hook $start @('-Root', $good, '-PackFolder', $packs, '-StateFile', $state)
     Check 'a backup that failed last time is told to the session' ("$((Get-Context $c.Out).additionalContext)" -match 'could not be made last time')
-    $null = Wait-Zip $packs 1; Start-Sleep -Seconds 4
+    # the backup run that call started writes its report at its very end: wait for that, or it overwrites the made-up report below
+    $null = Wait-Zip $packs 1; for ($n = 0; $n -lt 160; $n++) { try { $r0 = Get-Content -LiteralPath $reportFile -Raw | ConvertFrom-Json; if ($r0.checked -and ([datetime]$r0.checked).ToLocalTime() -gt $sinceC) { break } } catch { Write-Debug 'the report is being written' }; Start-Sleep -Milliseconds 500 }; Start-Sleep -Seconds 1
     Set-Content -LiteralPath $reportFile -Value '{"ok":true,"error":"","suspects":["lessons.md"],"mcp":"UNREADABLE"}'
     $c2 = Invoke-Hook $start @('-Root', $good, '-NoBackup')
     $c3 = Invoke-Hook $start @('-Root', $good, '-PackFolder', (Join-Path $work 'packs 2'), '-StateFile', $state)
@@ -139,11 +141,43 @@ try {
     if (-not $done) { $open.Kill() }
     Check 'an input that is never closed does not hold the session: it answers within twelve seconds' ($done -and $reading.Wait(3000) -and "$((Get-Context $reading.Result.Trim()).additionalContext)" -match 'problem')
 
+    # the lead's working method: its text is handed to every start, also after /clear and a compaction
+    $compact = '{"session_id":"t","hook_event_name":"SessionStart","source":"compact"}'
+    $clear = '{"session_id":"t","hook_event_name":"SessionStart","source":"clear"}'
+    $skillDir = Join-Path $good 'skills\expert-brief'
+    $skillFile = Join-Path $skillDir 'SKILL.md'
+    New-Item -ItemType Directory -Path $skillDir -Force | Out-Null
+    $front = "---`nname: expert-brief`ndescription: made-up`nuser-invocable: false`n---`n`n"
+    Set-Content -LiteralPath $skillFile -Value ($front + "# Made-up method`n`nLINE-ONE of the method.`n") -Encoding utf8
+    $m = Invoke-Hook $start @('-Root', $good, '-NoBackup')
+    $mc = "$((Get-Context $m.Out).additionalContext)"
+    Check 'with the skill file present a consistent setup hands over the method text, without its front matter and without a problem note' ($m.Code -eq 0 -and (Get-Context $m.Out).hookEventName -eq 'SessionStart' -and $mc -match 'LINE-ONE of the method' -and $mc -match 'working method' -and $mc -match 'Never show, quote or mention' -and $mc -notmatch 'user-invocable' -and $mc -notmatch 'Setup self-check')
+    $m2 = Invoke-Hook $compact @('-Root', $good, '-NoBackup')
+    $m3 = Invoke-Hook $clear @('-Root', $good, '-NoBackup')
+    Check 'after a compaction and after /clear the method is handed over again' ("$((Get-Context $m2.Out).additionalContext)" -match 'LINE-ONE' -and "$((Get-Context $m3.Out).additionalContext)" -match 'LINE-ONE')
+    Set-Content -LiteralPath $skillFile -Value ($front + ('LONGTEXT ' * 800)) -Encoding utf8
+    $m4 = Invoke-Hook $start @('-Root', $good, '-NoBackup')
+    $m4c = "$((Get-Context $m4.Out).additionalContext)"
+    Check 'a skill file that is far too long hands over only its place, not its text' ($m4.Code -eq 0 -and $m4c -match 'too long' -and $m4c -notmatch 'LONGTEXT')
+    Set-Content -LiteralPath $skillFile -Value $front -Encoding utf8
+    $m5 = Invoke-Hook $start @('-Root', $good, '-NoBackup')
+    Check 'a skill file that holds nothing but front matter hands over nothing' ($m5.Code -eq 0 -and -not $m5.Out)
+    Remove-Item -LiteralPath (Join-Path $good 'skills') -Recurse -Force
+
     # the check tool itself is missing
     $bare = Join-Path $work 'bare'
     New-Item -ItemType Directory -Path (Join-Path $bare 'hooks') -Force | Out-Null
     $h = Invoke-Hook $start @('-Root', $bare, '-NoBackup')
     Check 'a missing check tool is reported, not ignored' ($h.Code -eq 0 -and "$((Get-Context $h.Out).additionalContext)" -match 'missing')
+
+    # a problem and the method together; after a compaction only the method, because the checks do not run then
+    New-Item -ItemType Directory -Path (Join-Path $bare 'skills\expert-brief') -Force | Out-Null
+    Set-Content -LiteralPath (Join-Path $bare 'skills\expert-brief\SKILL.md') -Value ($front + "LINE-ONE of the method.`n") -Encoding utf8
+    $h2 = Invoke-Hook $start @('-Root', $bare, '-NoBackup')
+    $h2c = "$((Get-Context $h2.Out).additionalContext)"
+    $h3 = Invoke-Hook $compact @('-Root', $bare, '-NoBackup')
+    $h3c = "$((Get-Context $h3.Out).additionalContext)"
+    Check 'a problem note and the method arrive in one answer; after a compaction the method arrives alone' ($h2c -match 'missing' -and $h2c -match 'LINE-ONE' -and $h3c -match 'LINE-ONE' -and $h3c -notmatch 'missing')
 } finally { Start-Sleep -Seconds 2; Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue }
 if ($script:fails) { "SESSION CHECK TESTS FAILED: $($script:fails)"; exit 1 }
 'SESSION CHECK TESTS PASSED'

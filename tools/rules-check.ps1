@@ -25,7 +25,7 @@ $ErrorActionPreference = 'Stop'
 $hookTable = @(
     @{ File = 'guard.ps1'; Event = 'PreToolUse'; Matcher = 'Bash|PowerShell'; Covers = @('Bash', 'PowerShell'); Timeout = 30; OnFailure = 'block'; Filters = $null }
     @{ File = 'agent-guard.ps1'; Event = 'PreToolUse'; Matcher = 'Agent'; Covers = @('Agent'); Timeout = 30; OnFailure = 'block'; Filters = $null }
-    @{ File = 'session-check.ps1'; Event = 'SessionStart'; Matcher = 'startup|resume|fork'; Covers = @('startup', 'resume', 'fork'); Timeout = 30; Filters = $null }      # 30 s for every guard: on a busy machine one was cut off after 10 s and the action went through unchecked
+    @{ File = 'session-check.ps1'; Event = 'SessionStart'; Matcher = 'startup|resume|fork|compact'; Covers = @('startup', 'resume', 'fork', 'compact'); Timeout = 30; Filters = $null }      # 30 s for every guard: on a busy machine one was cut off after 10 s and the action went through unchecked
     # the delete guard sees every command: a delete it never sees is a delete it cannot stop;
     # its time limit leaves room: on a machine busy with builds a guard once needed up to 20 s to start (an earlier
     # measurement, from the time of the filtered handlers; it is the reason for the 30 s limit)
@@ -578,7 +578,7 @@ if (-not (Test-Path -LiteralPath $inventoryTool -PathType Leaf)) { $problems.Add
 # rewording and removal. Whatever is added, reworded, moved, retired, deleted or typed in by hand shows at the next check,
 # at every session start, until the lead puts the new line here (rules-inventory.ps1 -Pin prints it): a recorded change
 # is therefore seen, not only stored.
-$inventoryAnchor = @{ Count = 573; Sha256 = 'EAB8C7F396C46A49BBF48AAF901ED2E0366ACDD21F2E366F02B7BA03D63DE714'; Set = '2026-12-27' }
+$inventoryAnchor = @{ Count = 620; Sha256 = 'B23295BC5A16A516CE59026583DB0174530E4AE2910352C7BFF9E6E6150DD185'; Set = '2027-01-01' }
 $inventoryPath = Join-Path $Root 'tools\rules-inventory.json'
 if (Test-Path -LiteralPath $inventoryPath -PathType Leaf) {
     try {

@@ -262,7 +262,7 @@
     ],
     "SessionStart": [
       {
-        "matcher": "startup|resume|fork",
+        "matcher": "startup|resume|fork|compact",
         "hooks": [
           {
             "type": "command",

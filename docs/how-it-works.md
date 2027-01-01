@@ -21,6 +21,9 @@ English | [Türkçe](how-it-works.tr.md)
   `~/.claude/CLAUDE.md` on their own (see the Claude Code
   [sub-agents documentation](https://code.claude.com/docs/en/sub-agents)), so shared rules such as the Working
   Discipline are written once in the core.
+- **`skills/expert-brief/`** goes to `~/.claude/skills/`. One skill with four reference files: how the lead carries out
+  the eight steps of `rules/lead-brief.md`. You do not type it: where the guards are on, the session check puts its text into the session at every start, resume and fork of a main session, and again after a compaction (not after /clear), so it
+  does not depend on the skill list or on a "read this file" rule.
 - **`hooks/*.ps1`** go to `~/.claude/hooks/`. Four guards (three run before a tool call, one at session start) and
   their test files. They run only when `~/.claude/settings.json` names them with their full path.
 - **`tools/*.ps1`** go to `~/.claude/tools/`:
@@ -49,10 +52,15 @@ The guards and tools are PowerShell 7 scripts, written for and tested on Windows
    level (never the simplest version by default), a choice between two readings, what "done" means, the best tool, and
    one plain line that says it back in your language ("here is how I understood it"). Small work and bug fixes then go
    on at once; a Medium new feature and all Big work wait for your yes to the plan.
-2. **Sizing** (`rules/lead-team.md`). Small (a few files): the lead writes it and one reviewer checks. Medium: one
-   writer and one or two reviewers, tests and review at the same time, at most 3 rounds. Big: research, plan with
-   wireframe, your yes, then writer/reviewer pairs, at most 3 rounds. Only blocker or major findings start another
-   round.
+2. **Sizing and build order** (`rules/lead-team.md`). Small (a few files): the lead writes it and one reviewer checks.
+   One-page product from scratch (a whole new product of one screen, page or file, with no accounts, payments or server
+   of ours): one writer, then one review pass and the blind run at the same time. Medium: one writer and one or two
+   reviewers; the tests are written while the writer builds, then review and the blind run start together, at most 3
+   rounds. Big: research, plan with wireframe, your yes, then writer/reviewer pairs, at most 3 rounds. Only blocker or
+   major findings start another round. For a new product or a Medium or Big feature the plan first lists the build
+   order: what is stored and who may see it, one thin path that works from end to end, the features each complete, and
+   last what spans the whole. What you asked for is kept as numbered promises with tests from outside
+   (`rules/features-and-screens.md`).
 3. **Research.** Law and licences (`legal-ip-advisor`), security (`security-auditor`), competitors, and a GitHub search
    for open-source projects that solve the problem, reused only under permissive licences.
 4. **Plan and wireframe.** `ui-ux-architect` draws it (ASCII, Mermaid or SVG). Medium and Big work is not coded or
@@ -71,7 +79,9 @@ The guards and tools are PowerShell 7 scripts, written for and tested on Windows
    source and a test in the section's rulebook (`docs/rules/<section>.md` in the project).
 7. **A second pair of eyes** (`rules/features-and-screens.md`). Before you see anything as ready, an agent that did not
    make it examines the real result, and blocker and major findings are fixed first, in at most 3 rounds. What reaches
-   you says who looked, what was found and fixed, what still stands and what nobody checked.
+   you says who looked, what was found and fixed, what still stands and what nobody checked. When a Medium or Big
+   feature or a new one-page product lands, a fresh reviewer who never saw the code also tries the promises (the blind
+   run); the delivery report gives the counts, and nothing is reported as done while a promise is red.
 8. **Picture before tests, then the finger test.** A visible change is rendered once and shown to you; only after your OK
    do long device tests and the full suite run. When the device tests of a mobile app are green, its main actions are
    repeated on an emulator through the system's own touch path, one at a time at a person's pace, each followed by a
@@ -138,9 +148,12 @@ A guard is a hook: a script Claude Code runs before a tool call (or at session s
   Not seen: targets read from a file or made by another program, a script file that deletes, a move, code in another
   language that does not name its folder literally, many files deleted one by one. It remembers the projects sessions
   work in (`~/.claude/known-projects.txt`, written by the guard itself).
-- **`session-check.ps1`** (at session start, resume and fork). It runs `rules-check.ps1`, reads what the last backup
-  run left behind, and starts `backup.ps1 -MakeIfDue` in the background. It hands the session a short note only when
-  something is off; it never holds a session up and stops nothing.
+- **`session-check.ps1`** (at session start, resume and fork, and after a compaction; not after /clear). It runs `rules-check.ps1`, reads what the last backup
+  run left behind, and starts `backup.ps1 -MakeIfDue` in the background. It also puts the text of the
+  `expert-brief` skill into the session at every start, resume and fork of a main session, and again after a compaction
+  (not after /clear), which costs a few hundred words of context; after a compaction only the method is handed over, the
+  checks do not run again. Apart from that it hands the
+  session a short note only when something is off; it never holds a session up and stops nothing.
 
 Failure behaviour: the three guards that run before a tool call are registered with `"onFailure": "block"`, so a guard
 that cannot start, ends with an error code or is cut off at its 30-second limit stops the call (Claude Code v2.1.295
@@ -170,7 +183,8 @@ plain line what goes away from the screen and why (every removal stays recoverab
 never deleted without your explicit yes). No secrets in code, no reading `.env`, no commit or push without approval,
 no e-mail before you saw the exact text, licences that allow paid commercial use only, no made-up pictures of real
 places, no estimated prices. Key exchanges that protect user data use hybrid post-quantum encryption (X25519 +
-ML-KEM-768), and the data itself AES-256-GCM or ChaCha20-Poly1305 (`rules/encryption.md`).
+ML-KEM-768), and the data itself AES-256-GCM or ChaCha20-Poly1305 (`rules/encryption.md`). Where an app, page or game
+reaches a database directly, the database's own access rules deny by default and a kept test proves them.
 
 ## Plain words
 

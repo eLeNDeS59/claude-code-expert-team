@@ -4,10 +4,10 @@
 
 # Claude Code Expert Team
 
-A ready-made CLAUDE.md, 26 Claude Code subagents and 4 guard hooks, for building apps and websites in plain words.
+A ready-made CLAUDE.md, 26 Claude Code subagents, 4 guard hooks and 1 skill, for building apps and websites in plain words.
 
 [![License: CC BY-ND 4.0](https://img.shields.io/badge/License-CC%20BY--ND%204.0-lightgrey.svg)](LICENSE)
-[![Version 1.5.0](https://img.shields.io/badge/version-1.5.0-blue.svg)](CHANGELOG.md)
+[![Version 1.6.0](https://img.shields.io/badge/version-1.6.0-blue.svg)](CHANGELOG.md)
 [![26 agents](https://img.shields.io/badge/agents-26-6f42c1.svg)](docs/team.md)
 [![12 rule files](https://img.shields.io/badge/rule%20files-12-6f42c1.svg)](rules)
 [![4 guards](https://img.shields.io/badge/guards-4-6f42c1.svg)](docs/guards.md)
@@ -22,7 +22,7 @@ Independent, unofficial project: not affiliated with, endorsed by or sponsored b
 
 You do not need to be a programmer, and you do not need the jargon. You say "make this screen nicer"; the lead agent
 writes the brief a specialist would write, picks the right agents and reports back in plain words. It is a folder of
-rules, agents and small guard scripts that you copy into `~/.claude`.
+rules, agents, a skill and small guard scripts that you copy into `~/.claude`.
 
 [Quick start](#quick-start) · [How it works](#how-a-request-flows) · [The guards](#the-four-guards) ·
 [The team](#the-team) · [FAQ](#faq) · [Status](#status)
@@ -37,25 +37,25 @@ rules, agents and small guard scripts that you copy into `~/.claude`.
 | **"Great idea!" every single time.** | An honest verdict before work starts: good, middling or poor, why, the biggest risk, and a better way if there is one. The choice stays yours. ([rule](CLAUDE.md)) |
 | **"That is not what I meant."** You say it in a few words, the simplest version gets built, and you correct it three times. | Before anything is made, the lead works out what you mean as a specialist would, never starts from the simplest version by default, and says it back in one plain line. Small work then goes on at once; you can stop it. ([rule](rules/lead-brief.md)) |
 | **An app that only looks right on one phone.** | Phones, tablets and foldables alike, from the first sketch of every mobile app, game or book. ([rule](rules/android-ios.md)) |
+| **Every test is green and you still find the flaw yourself.** | What you asked for is kept as numbered promises, each with a test that uses the product as you would, or marked "by hand" where no machine can judge it. Before a bigger piece of work is called done, a fresh reviewer who never saw the code tries them, and the report gives the counts. ([rule](rules/features-and-screens.md)) |
 
-### New in 1.5.0
+### New in 1.6.0
+
+- **A build order first.** Before the first file of a new product or a bigger feature, the plan says what is built in
+  which order and why: what is stored and who may see it, then one thin path that works from end to end, then the
+  features, each complete.
+- **Promises and a blind run.** Each yes-or-no check that says what a user can do, see or get is kept and tested from
+  outside; a reviewer who never saw the code tries them.
+- **Every row has an owner.** Where your app reaches a database directly, the database's own access rules decide who
+  sees what, closed unless opened, and a kept test proves it.
+- **A new skill for the lead.** `expert-brief` holds how the lead carries out the eight steps and checks its own work.
+  You do not have to type anything.
+
+### Also new in 1.5.0
 
 - **Understood like a specialist.** Eight short steps before anything is made or changed, for every request, the
-  smallest too: the goal behind your words, what you mean, its professional name, the level you mean, a choice between
-  two readings, what "done" means, the best tool for the job, and one plain line that says it all back to you.
-- **The lead's own ideas.** When the lead sees a feature missing that nobody asked for, and only then, it offers at
-  most three numbered ideas with what you gain and roughly how long each takes. You answer "1 and 3", "all" or
-  "none". Nothing is built before you pick it.
-
-### Also new in 1.4.0
-
-- **It asks your name.** At your first session the lead introduces itself and fills in your Owner Profile. Your name
-  is written only into your own copy.
-- **A finger test.** Scripted tests act faster than any hand. Once they pass, the main actions are repeated touch by
-  touch at a person's pace, on an emulator and then on your phone if it allows that, with a screenshot checked after
-  each one.
-- **Three review rounds.** Serious findings go back to the writer up to three times. What still stands after that is
-  told to you plainly, never shown as done.
+  smallest too.
+- **The lead's own ideas.** At most three numbered ideas for a missing feature; nothing is built before you pick it.
 
 Everything else in the box: [docs/features.md](docs/features.md). What changed: [CHANGELOG.md](CHANGELOG.md).
 
@@ -81,8 +81,8 @@ The long version, step by step: [docs/how-it-works.md](docs/how-it-works.md).
 ## Quick start
 
 You need [Claude Code](https://docs.claude.com/en/docs/claude-code) (v2.1.295 or later) and, for the guards and tools,
-Windows with [PowerShell 7](https://learn.microsoft.com/powershell/). On macOS or Linux you can use the rules and
-agents: [those commands are here](docs/install.md#option-b-from-the-repository). Read [`CLAUDE.md`](CLAUDE.md) before
+Windows with [PowerShell 7](https://learn.microsoft.com/powershell/). On macOS or Linux you can use the rules,
+agents and the skill: [those commands are here](docs/install.md#option-b-from-the-repository). Read [`CLAUDE.md`](CLAUDE.md) before
 you install it; it decides how Claude works in all your projects.
 
 **1. Get the files.** No git needed:
@@ -105,8 +105,8 @@ This replaces files of the same name in `~/.claude`; the commands save your old 
 git clone https://github.com/eLeNDeS59/claude-code-expert-team.git
 cd claude-code-expert-team
 $bk = "$HOME\.claude-backup-$(Get-Date -Format yyyyMMdd-HHmmss)"; New-Item -ItemType Directory $bk | Out-Null
-foreach ($p in 'CLAUDE.md','rules','agents','hooks','tools','lessons.md','protected-folders.txt','settings.json') { if (Test-Path "$HOME\.claude\$p") { Copy-Item "$HOME\.claude\$p" $bk -Recurse } }
-foreach ($d in 'rules','agents','hooks','tools') { New-Item -ItemType Directory -Force "$HOME\.claude\$d" | Out-Null; Copy-Item ".\$d\*" "$HOME\.claude\$d\" -Force }
+foreach ($p in 'CLAUDE.md','rules','agents','hooks','tools','skills','lessons.md','protected-folders.txt','settings.json') { if (Test-Path "$HOME\.claude\$p") { Copy-Item "$HOME\.claude\$p" $bk -Recurse } }
+foreach ($d in 'rules','agents','hooks','tools','skills') { New-Item -ItemType Directory -Force "$HOME\.claude\$d" | Out-Null; Copy-Item ".\$d\*" "$HOME\.claude\$d\" -Recurse -Force }
 Copy-Item .\CLAUDE.md "$HOME\.claude\CLAUDE.md" -Force
 foreach ($f in 'lessons.md','protected-folders.txt') { if (-not (Test-Path "$HOME\.claude\$f")) { Copy-Item ".\$f" "$HOME\.claude\$f" } }
 ```
@@ -147,7 +147,7 @@ Rules can be forgotten, so four small scripts watch for the costly slips. Three 
 | `delete-guard.ps1` | Deleting a whole project, a drive, your Documents or Desktop, the Claude setup, or a folder you put on its list |
 | `guard.ps1` | A phone command that does not name its phone, an install to every connected device, any Gradle build, lint, test, clean or install that Claude starts outside the shared build lock ([details](docs/guards.md#platform)) |
 | `agent-guard.ps1` | Starting an agent that is not on the roster |
-| `session-check.ps1` | Stops nothing; at session start it checks the rules, refreshes the backup and speaks up only when something is off |
+| `session-check.ps1` | Stops nothing; at session start it checks the rules and refreshes the backup; it hands the lead its working method at every start, resume and fork of a main session, and again after a compaction (not after /clear); it speaks up only when something is off |
 
 A guard is a backstop, not a wall. Each one has blind spots, and they are listed openly:
 [docs/guards.md](docs/guards.md).
@@ -186,8 +186,25 @@ What they cover and what they cannot promise: [docs/safety-and-backup.md](docs/s
 
 ## Status
 
-- Version 1.5.0. Scripts check that the rule text is intact and test the guards; reviews read the rest.
-- The rules added in 1.4.0 and 1.5.0 have been reviewed by agents that did not write them, but have not been tried in a live project yet.
+- Version 1.6.0. Scripts check that the rule text is intact and test the guards; reviews read the rest.
+- The rules added in 1.4.0 and 1.5.0 were reviewed by agents that did not write them. The trial below used some of them:
+  the lead saying back what it understood, the question about the level, the second pair of eyes, the three review rounds
+  and the row for a service that can cost money (written, but never confirmed with a picture of the plan). Not tried in a
+  live project yet: the first meeting, the rule for phones, tablets and foldables, the finger test and the lead's own
+  ideas.
+- The rules 1.6.0 started with were tried once in a live job, a one-page product that a fresh session built from one
+  plain sentence: the build order, "nobody told me", the promise list and the blind run. "Every row has an owner" was
+  tried only in part: the platform the page lives in sets its own access rules, so none were written, and there was no
+  second account to test them with. The blind run found two blocking flaws while all 74 tests were green, and later a
+  third one that a fix had brought in.
+- That trial also showed the cost: about three hours, five agents and about 1.3 million tokens for one page, and a first
+  delivery that needed three review rounds; the fixes after the third round were checked by tests only.
+- Written because of that trial and not tried in a live job yet: the lighter size for a one-page product, the new order
+  of tests, review and blind run in Medium work, the sentences on a plan you already pay for, on a page in a browser and
+  on a platform that sets its own access rules, and the `expert-brief` skill.
+  In a first measurement with three fresh sessions the lead did not load the skill by itself, nor after a rule
+  told it to read the skill's file. The session check now puts the text into every main session, and in one fresh
+  session it was there from the start. Whether the lead then follows it in the later steps of a job is not yet measured.
 - Rules are instructions that a model reads. They make good work more likely; they do not guarantee it. Keep reading the
   reports.
 
@@ -215,12 +232,14 @@ A star helps the next person find it. Thank you.
 
 ## Licence
 
-Independent, unofficial project: not affiliated with, endorsed by or sponsored by Anthropic. Claude, Claude Code and
-Anthropic are trademarks of Anthropic, PBC; other names belong to their owners and are used only to say what this
-project works with.
+This is an independent project, not affiliated with, sponsored or endorsed by Anthropic, Rick Dakan or Joseph Feller.
+Claude, Claude Code, Claude Academy and Anthropic are named only to identify the products and sources referred to.
+
+Claude, Claude Code and Anthropic are trademarks of Anthropic, PBC; other names belong to their owners.
 
 Licensed under [Creative Commons Attribution-NoDerivatives 4.0 International (CC BY-ND 4.0)](LICENSE). You may
-share it, also commercially, with credit; you may not publish modified versions.
+share it, also commercially, with credit; you may not publish modified versions. The licence covers only this project's
+own material; third-party names, and the courses and pages linked to, remain with their owners and under their own terms.
 
 The same licence covers the scripts: you may edit and run your own copy, but not make an edited copy public (a public
 dotfiles repository included); CC BY-ND is not a software licence and grants no patent or trademark rights. When you

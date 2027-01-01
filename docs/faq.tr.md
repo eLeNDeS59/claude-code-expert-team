@@ -47,7 +47,7 @@ bir bekçi ekleyebilir, sonra sana bildirir ([`rules/upkeep.md`](../rules/upkeep
 
 ## Yalnız Windows'ta mı çalışır?
 
-Kurallar ve ajanlar düz Markdown'dır, işletim sistemine bağlı değildir. Bekçiler ve araçlar yalnız Windows için yazılmış
+Kurallar, ajanlar ve beceri düz Markdown'dır, işletim sistemine bağlı değildir. Bekçiler ve araçlar yalnız Windows için yazılmış
 ve orada test edilmiş PowerShell 7 betikleridir. Onlar olmadan yazılı kurallar yine geçerlidir, ama hiçbir şey onları
 otomatik denetlemez ve kurallar sende olmayan araçların (`lock.ps1`, `rules-check.ps1`) adını anar.
 

@@ -4,10 +4,10 @@
 
 # Claude Code Uzman Ekibi
 
-Sade sözlerle uygulama ve web sitesi yapmak için hazır bir CLAUDE.md, 26 Claude Code alt ajanı (subagent) ve 4 bekçi kancası (guard hook).
+Sade sözlerle uygulama ve web sitesi yapmak için hazır bir CLAUDE.md, 26 Claude Code alt ajanı (subagent), 4 bekçi kancası (guard hook) ve 1 beceri (skill).
 
 [![Lisans: CC BY-ND 4.0](https://img.shields.io/badge/License-CC%20BY--ND%204.0-lightgrey.svg)](LICENSE)
-[![Sürüm 1.5.0](https://img.shields.io/badge/version-1.5.0-blue.svg)](CHANGELOG.md)
+[![Sürüm 1.6.0](https://img.shields.io/badge/version-1.6.0-blue.svg)](CHANGELOG.md)
 [![26 ajan](https://img.shields.io/badge/agents-26-6f42c1.svg)](docs/team.tr.md)
 [![12 kural dosyası](https://img.shields.io/badge/rule%20files-12-6f42c1.svg)](rules)
 [![4 bekçi](https://img.shields.io/badge/guards-4-6f42c1.svg)](docs/guards.tr.md)
@@ -22,8 +22,8 @@ Bağımsız ve resmî olmayan bir projedir: Anthropic ile bağlantılı değildi
 desteklenmemiştir.
 
 Programcı olman ya da terimleri bilmen gerekmez. "Bu ekran daha güzel olsun" dersin; lider ajan bir uzmanın yazacağı
-brifi yazar, doğru ajanları seçer ve sana sade sözlerle rapor verir. Bu, `~/.claude` içine kopyaladığın bir kurallar,
-ajanlar ve küçük bekçi betikleri klasörüdür.
+brifi yazar, doğru ajanları seçer ve sana sade sözlerle rapor verir. Paket; kurallardan, ajanlardan, bir beceriden ve
+küçük bekçi betiklerinden oluşan, `~/.claude` içine kopyaladığın bir klasördür.
 
 [Hızlı başlangıç](#hızlı-başlangıç) · [Nasıl çalışır](#bir-istek-nasıl-yol-alır) · [Bekçiler](#dört-bekçi) ·
 [Ekip](#ekip) · [Sık sorulanlar](#sık-sorulanlar) · [Durum](#durum)
@@ -38,25 +38,26 @@ ajanlar ve küçük bekçi betikleri klasörüdür.
 | **Her seferinde "Harika fikir!"** | İş başlamadan dürüst bir görüş: iyi mi, orta mı, zayıf mı; neden; en büyük risk; varsa daha iyi bir yol. Seçim yine sende. ([kural](CLAUDE.md)) |
 | **"Ben öyle demedim."** Birkaç kelimeyle anlatırsın, en basit hâli yapılır, üç kez düzeltirsin. | Bir şey yapılmadan önce lider ne demek istediğini bir uzman gibi çözer, varsayılan olarak asla en basit hâlinden başlamaz ve anladığını tek sade satırda sana geri söyler. Ardından küçük işe hemen devam eder; onu durdurabilirsin. ([kural](rules/lead-brief.md)) |
 | **Yalnız tek telefonda düzgün görünen uygulama.** | Her mobil uygulama, oyun ya da kitap ilk taslağından itibaren telefona, tablete ve katlanabilir cihaza birlikte göre tasarlanır. ([kural](rules/android-ios.md)) |
+| **Bütün testler yeşil, ama hatayı yine sen buluyorsun.** | İstediklerin numaralı sözler olarak saklanır; her biri için, ürünü senin gibi kullanan bir test vardır; bir makinenin değerlendiremeyeceği söz "elle" diye işaretlenir. Daha büyük bir iş bitti sayılmadan önce kodu hiç görmemiş taze bir inceleyen bunları dener ve rapor kaçının tuttuğunu sayıyla söyler. ([kural](rules/features-and-screens.md)) |
 
-### 1.5.0'da yeni
+### 1.6.0'da yeni
 
-- **Uzman gibi anlar.** Her istekte, en küçüğünde bile, bir şey yapılmadan ya da değiştirilmeden önce sekiz kısa adım:
-  sözlerinin ardındaki amaç, neyi kastettiğin, işin meslekteki adı, kastettiğin seviye, iki anlam arasında seçim,
-  "bitti"nin ne demek olduğu, iş için en iyi araç ve hepsini sana geri söyleyen tek sade satır.
-- **Liderin kendi önerileri.** Lider kimsenin istemediği ama eksik olan bir özellik gördüğünde, yalnızca o zaman, en
-  fazla üç numaralı öneri sunar; her birinde ne kazanacağın ve kabaca ne kadar süreceği yazar. "1 ve 3", "hepsi" ya
-  da "hiçbiri" demen yeter. Sen seçmeden hiçbiri yapılmaz.
+- **Önce yapım sırası.** Yeni bir ürünün ya da daha büyük bir özelliğin ilk dosyasından önce plan, neyin hangi sırayla
+  ve neden yapılacağını söyler: neyin saklandığı ve kimin görebileceği, sonra baştan sona çalışan ince bir yol, ardından
+  da özellikler, her biri eksiksiz olarak.
+- **Sözler ve kör deneme.** İsteklerin, “kullanıcı şunu yapabiliyor mu, görüyor mu, alıyor mu?” diye evet-hayır ile
+  yanıtlanan sözler olarak saklanır. Her biri dışarıdan, ürünü kullanarak test edilir; kodu hiç görmemiş bir inceleyen
+  de bunları dener.
+- **Her kaydın bir sahibi var.** Uygulaman verilerin saklandığı veritabanına doğrudan ulaşıyorsa, kimin neyi göreceğine
+  veritabanının kendi erişim kuralları karar verir. Açıkça izin verilmeyen hiçbir şeye erişilemez; saklanan bir test de
+  bunu kanıtlar.
+- **Lider için yeni bir beceri.** `expert-brief`, liderin sekiz adımı nasıl uygulayacağını ve kendi işini nasıl kontrol
+  edeceğini anlatır. Senin bir şey yazman gerekmez.
 
-### 1.4.0'da ayrıca yeni
+### 1.5.0'da ayrıca yeni
 
-- **Adını sorar.** İlk oturumunda lider kendini tanıtır ve sahip profilini (Owner Profile) doldurur. Adın yalnız senin
-  kendi kopyana yazılır.
-- **Parmak testi.** Otomatik testler her elden hızlı davranır. Onlar geçtikten sonra ana işlemler insan hızında, dokunuş
-  dokunuş yinelenir: önce emülatörde, sonra telefonun izin veriyorsa onda; her dokunuştan sonra ekran görüntüsü kontrol
-  edilir.
-- **Üç inceleme turu.** Ciddi bulgular yazara en çok üç kez geri döner. Sonrasında hâlâ duran ne varsa sana açıkça
-  söylenir, asla bitmiş gibi gösterilmez.
+- **Uzman gibi anlar.** Her istekte, en küçüğünde bile, bir şey yapılmadan ya da değiştirilmeden önce sekiz kısa adım.
+- **Liderin kendi önerileri.** Eksik bir özellik için en fazla üç numaralı öneri; sen seçmeden hiçbiri yapılmaz.
 
 Kutudaki diğer her şey: [docs/features.tr.md](docs/features.tr.md). Neler değişti: [CHANGELOG.md](CHANGELOG.md).
 
@@ -82,8 +83,8 @@ Uzun anlatım, adım adım: [docs/how-it-works.tr.md](docs/how-it-works.tr.md).
 ## Hızlı başlangıç
 
 [Claude Code](https://docs.claude.com/en/docs/claude-code) (v2.1.295 ya da daha yenisi) gerekir; bekçiler ve araçlar
-için ayrıca Windows ve [PowerShell 7](https://learn.microsoft.com/powershell/). macOS ya da Linux'ta kuralları ve
-ajanları kullanabilirsin: [o komutlar burada](docs/install.tr.md#b-yolu-depodan). Kurmadan önce
+için ayrıca Windows ve [PowerShell 7](https://learn.microsoft.com/powershell/). macOS ya da Linux'ta kuralları,
+ajanları ve beceriyi kullanabilirsin: [o komutlar burada](docs/install.tr.md#b-yolu-depodan). Kurmadan önce
 [`CLAUDE.md`](CLAUDE.md) dosyasını oku; Claude'un bütün projelerinde nasıl çalışacağını o belirler.
 
 **1. Dosyaları al.** Git gerekmez:
@@ -106,8 +107,8 @@ Bu işlem `~/.claude` içindeki aynı adlı dosyaların üzerine yazar; komutlar
 git clone https://github.com/eLeNDeS59/claude-code-expert-team.git
 cd claude-code-expert-team
 $bk = "$HOME\.claude-backup-$(Get-Date -Format yyyyMMdd-HHmmss)"; New-Item -ItemType Directory $bk | Out-Null
-foreach ($p in 'CLAUDE.md','rules','agents','hooks','tools','lessons.md','protected-folders.txt','settings.json') { if (Test-Path "$HOME\.claude\$p") { Copy-Item "$HOME\.claude\$p" $bk -Recurse } }
-foreach ($d in 'rules','agents','hooks','tools') { New-Item -ItemType Directory -Force "$HOME\.claude\$d" | Out-Null; Copy-Item ".\$d\*" "$HOME\.claude\$d\" -Force }
+foreach ($p in 'CLAUDE.md','rules','agents','hooks','tools','skills','lessons.md','protected-folders.txt','settings.json') { if (Test-Path "$HOME\.claude\$p") { Copy-Item "$HOME\.claude\$p" $bk -Recurse } }
+foreach ($d in 'rules','agents','hooks','tools','skills') { New-Item -ItemType Directory -Force "$HOME\.claude\$d" | Out-Null; Copy-Item ".\$d\*" "$HOME\.claude\$d\" -Recurse -Force }
 Copy-Item .\CLAUDE.md "$HOME\.claude\CLAUDE.md" -Force
 foreach ($f in 'lessons.md','protected-folders.txt') { if (-not (Test-Path "$HOME\.claude\$f")) { Copy-Item ".\$f" "$HOME\.claude\$f" } }
 ```
@@ -150,7 +151,7 @@ reddedebilir.
 | `delete-guard.ps1` | Bütün bir projeyi, bir sürücüyü, Belgeler ya da Masaüstü klasörünü, Claude kurulumunu ya da listesine yazdığın bir klasörü silmeyi |
 | `guard.ps1` | Telefon adı vermeyen bir telefon komutunu, bağlı her cihaza kurulumu, Claude'un ortak derleme kilidinin dışında başlattığı her Gradle derlemesini, lint'ini, testini, temizliğini ya da kurulumunu ([ayrıntı](docs/guards.tr.md#platform)) |
 | `agent-guard.ps1` | Kadroda olmayan bir ajanı başlatmayı |
-| `session-check.ps1` | Hiçbir şeyi durdurmaz; oturum başında kuralları denetler, yedeği tazeler ve yalnız bir şey ters gittiğinde konuşur |
+| `session-check.ps1` | Hiçbir şeyi durdurmaz; oturum başında kuralları denetler, yedeği tazeler; lidere çalışma yöntemini ana oturumun her açılışında, devam ettirilmesinde ve çatallanmasında, bir de sıkıştırmadan sonra (/clear'dan sonra değil) verir; yalnız bir şey ters gittiğinde konuşur |
 
 Bekçi bir emniyet payıdır, duvar değildir. Her birinin kör noktaları vardır ve açıkça listelenmiştir:
 [docs/guards.tr.md](docs/guards.tr.md).
@@ -170,7 +171,7 @@ Bir lider, 11 çekirdek yazar, 9 çekirdek inceleyen ve yalnız proje gerektirdi
 | **Metin yazarları** | `localization-ux-writer` (uygulama metinleri, çeviriler), `docs-writer` (belgeler) |
 | **Kırmızı takım** | `security-auditor` kendi uygulamana saldırır, bulduğunu düzeltir, saldırıyı test olarak saklar |
 | **Kalite inceleyenleri** | `code-reviewer`, `qa-accessibility-lead`, `performance-optimizer`, `release-git-manager` |
-| **Tasarım ve hukuk inceleyenleri** | `ui-ux-architect` (koddan önce tel çerçeveler), `legal-ip-advisor` (lisanslar, gizlilik, markalar) |
+| **Tasarım ve hukuk inceleyenleri** | `ui-ux-architect` (koddan önce tel çerçeveler: ekranın kaba taslak çizimleri), `legal-ip-advisor` (lisanslar, gizlilik, markalar) |
 | **Mağaza ve pazar inceleyenleri** | `mobile-store-specialist`, `competitor-analyst`, `growth-aso-seo` |
 | **Yedek yazarlar** | `content-writer`, `video-producer`, `game-developer`, `visual-designer`, `data-analyst` |
 
@@ -189,8 +190,25 @@ Neyi kapsadıkları ve neye söz veremeyecekleri: [docs/safety-and-backup.tr.md]
 
 ## Durum
 
-- Sürüm 1.5.0. Betikler kural metninin bozulmadığını denetler ve bekçileri test eder; gerisini incelemeler okur.
-- 1.4.0 ve 1.5.0 ile gelen kuralları, onları yazmayan ajanlar inceledi; ama bu kurallar henüz canlı bir projede denenmedi.
+- Sürüm 1.6.0. Betikler kural metninin bozulmadığını denetler ve bekçileri test eder; gerisini incelemeler okur.
+- 1.4.0 ve 1.5.0 ile gelen kuralları, onları yazmayan ajanlar inceledi. Aşağıdaki deneme bir kısmını kullandı: liderin
+  anladığını geri söylemesi, seviye sorusu, ikinci göz, üç inceleme turu ve ücret çıkarabilecek bir hizmetin satırı
+  (yazıldı, ama planın ekran görüntüsüyle doğrulanmadı). Canlı bir projede henüz denenmeyenler: ilk tanışma, telefon,
+  tablet ve katlanabilir cihaz kuralı, parmak testi ve liderin kendi önerileri.
+- 1.6.0'ın ilk yazılan kuralları canlı bir işte bir kez denendi: yeni bir oturumun tek bir sade cümleden yaptığı tek
+  sayfalık bir ürün. Denenenler: yapım sırası, "kimse söylemedi" yasağı, söz listesi ve kör deneme. "Her kaydın bir
+  sahibi var" yalnız kısmen denendi: sayfanın içinde durduğu platform erişim kurallarını kendisi koyduğu için kural
+  yazılmadı, sınayacak ikinci bir hesap da yoktu. Kör deneme, 74 testin hepsi yeşilken teslime engel olacak iki ciddi
+  hata, sonra da bir düzeltmenin getirdiği üçüncüsünü buldu.
+- Aynı deneme işin bedelini de gösterdi: tek bir sayfa için yaklaşık üç saat, beş ajan ve yaklaşık 1,3 milyon token
+  (modelin okuyup yazdığı metnin ölçü birimi); ilk teslim üç inceleme turu istedi, üçüncü turdan sonraki düzeltmeler
+  yalnız testlerle kontrol edildi.
+- Bu deneme yüzünden eklenen ve henüz canlı bir işte denenmeyenler: tek sayfalık ürün için daha hafif bir çalışma
+  düzeni; orta boy işte testlerin, incelemenin ve kör denemenin yeni sırası; zaten ödediğin plan, tarayıcıdaki sayfa ve
+  erişim kurallarını kendisi koyan platform hakkındaki cümleler; `expert-brief` becerisi. Üç yeni oturumla yapılan ilk ölçümde lider beceriyi
+  kendiliğinden yüklemedi; bir kural ona dosyayı okumasını söylediğinde de yüklemedi. Oturum denetimi artık metni her ana
+  oturuma kendisi koyuyor; yeni bir oturumda metin baştan oradaydı. Liderin işin sonraki adımlarında ona uyup uymadığı
+  henüz ölçülmedi.
 - Kurallar bir modelin okuduğu talimatlardır. İyi iş çıkma olasılığını artırır; garanti etmez. Raporları okumayı
   sürdür.
 
@@ -219,12 +237,16 @@ Bir yıldız, sıradaki kişinin burayı bulmasına yardım eder. Teşekkürler.
 
 ## Lisans
 
-Bağımsız ve resmî olmayan bir projedir: Anthropic ile bağlantılı değildir, Anthropic tarafından onaylanmamış ya da
-desteklenmemiştir. Claude, Claude Code ve Anthropic, Anthropic, PBC'nin markalarıdır; diğer adlar sahiplerine aittir ve
-yalnız bu projenin neyle çalıştığını belirtmek için kullanılır.
+Bu bağımsız bir projedir; Anthropic, Rick Dakan ya da Joseph Feller ile bağlantılı değildir, onlar tarafından
+desteklenmemiş ve onaylanmamıştır. Claude, Claude Code, Claude Academy ve Anthropic adları yalnız hangi ürün ve
+kaynaklardan söz edildiğini belirtmek için kullanılır.
+
+Claude, Claude Code ve Anthropic, Anthropic, PBC'nin markalarıdır; diğer adlar sahiplerine aittir.
 
 [Creative Commons Atıf-Türetilemez 4.0 Uluslararası (CC BY-ND 4.0)](LICENSE) ile lisanslıdır. Atıf yaparak, ticari
-amaçla da paylaşabilirsin; değiştirilmiş sürümünü yayımlayamazsın.
+amaçla da paylaşabilirsin; değiştirilmiş sürümünü yayımlayamazsın. Lisans yalnız bu
+projenin kendi içeriğini kapsar; üçüncü tarafların adları ile bağlantı verilen kurslar ve sayfalar sahiplerinde kalır
+ve onların kendi koşullarına tabidir.
 
 Aynı lisans betikleri de kapsar: kendi kopyanı düzenleyip çalıştırabilirsin, ama düzenlenmiş bir kopyayı herkese
 açamazsın (herkese açık bir dotfiles deposu dahil); CC BY-ND bir yazılım lisansı değildir, patent ya da marka hakkı
